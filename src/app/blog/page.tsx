@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronRight, ChevronLeft, Heart, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import {
   fetchWebsiteBlogs,
@@ -11,30 +12,63 @@ import {
   type WebsiteBlogItem,
 } from '@/services/blogs.service';
 
-function getBlogCategory(blog: WebsiteBlogItem) {
+const LIKED_KEY = 'likedBlogs';
+const DEFAULT_BLOG_IMAGE = '/assets/blogs/blog-1.png';
+
+function getBlogCategory(blog: WebsiteBlogItem): string {
   return blog.websites?.[0]?.name || blog.tags?.[0] || 'Blog';
 }
 
-function getBlogAuthor(blog: WebsiteBlogItem) {
+function getBlogAuthor(blog: WebsiteBlogItem): string {
   return blog.author?.fullName || 'CORE Media Team';
 }
 
-function getBlogImage(blog: WebsiteBlogItem) {
-  return blog.featureImage || blog.seo?.ogImage || '/assets/blogs/blog-1.png';
+function getBlogImage(blog: WebsiteBlogItem): string {
+  const image = blog.featureImage as unknown;
+
+  // Handle featureImage when API returns a direct URL.
+  if (typeof image === 'string' && image.trim()) {
+    return image;
+  }
+
+  // Handle featureImage when API returns an object.
+  if (image && typeof image === 'object') {
+    const imageData = image as Record<string, unknown>;
+
+    const imageUrl =
+      imageData['large'] ||
+      imageData['medium'] ||
+      imageData['original'] ||
+      imageData['small'] ||
+      imageData['thumbnail'];
+
+    if (typeof imageUrl === 'string' && imageUrl.trim()) {
+      return imageUrl;
+    }
+  }
+
+  // SEO image fallback.
+  const seoImage = blog.seo?.ogImage;
+
+  if (typeof seoImage === 'string' && seoImage.trim()) {
+    return seoImage;
+  }
+
+  return DEFAULT_BLOG_IMAGE;
 }
 
-function getBlogDescription(blog: WebsiteBlogItem) {
+function getBlogDescription(blog: WebsiteBlogItem): string {
   return blog.excerpt || blog.seo?.metaDescription || '';
 }
-
-const LIKED_KEY = 'likedBlogs';
 
 function readLikedSet(): Set<string> {
   try {
     const raw = typeof window !== 'undefined' ? window.localStorage.getItem(LIKED_KEY) : null;
+
     if (!raw) return new Set();
 
-    const arr = JSON.parse(raw);
+    const arr: unknown = JSON.parse(raw);
+
     if (!Array.isArray(arr)) return new Set();
 
     return new Set(arr.map(String));
@@ -47,9 +81,10 @@ function markBlogLiked(id: string | number) {
   try {
     const set = readLikedSet();
     set.add(String(id));
+
     window.localStorage.setItem(LIKED_KEY, JSON.stringify(Array.from(set)));
   } catch {
-    // ignore
+    // Ignore localStorage errors.
   }
 }
 
@@ -57,14 +92,16 @@ function removeBlogLiked(id: string | number) {
   try {
     const set = readLikedSet();
     set.delete(String(id));
+
     window.localStorage.setItem(LIKED_KEY, JSON.stringify(Array.from(set)));
   } catch {
-    // ignore
+    // Ignore localStorage errors.
   }
 }
 
-function isBlogLiked(id?: string | number) {
-  if (!id) return false;
+function isBlogLiked(id?: string | number): boolean {
+  if (id === undefined || id === null) return false;
+
   return readLikedSet().has(String(id));
 }
 
@@ -76,9 +113,7 @@ type AnimatedBlogCardProps = {
 
 function AnimatedBlogCard({ blog, index, variant = 'animate-fade-in' }: AnimatedBlogCardProps) {
   const likesCount =
-    typeof blog.engagement?.likes === 'number' && blog.engagement.likes > 0
-      ? blog.engagement.likes
-      : 0;
+    typeof blog.engagement?.likes === 'number' ? Math.max(0, blog.engagement.likes) : 0;
 
   const commentsCount =
     typeof blog.engagement?.commentsCount === 'number' ? blog.engagement.commentsCount : 0;
@@ -91,29 +126,31 @@ function AnimatedBlogCard({ blog, index, variant = 'animate-fade-in' }: Animated
     setLocalLikes(likesCount);
   }, [blog.id, likesCount]);
 
-  async function handleLikeClick(e: React.MouseEvent<HTMLButtonElement>) {
+  async function handleLikeClick(e: MouseEvent<HTMLButtonElement>) {
     e.stopPropagation();
     e.preventDefault();
 
-    const wasLiked = liked;
+    const blogId = blog.id;
 
-    if (wasLiked) {
+    if (blogId === undefined || blogId === null) return;
+
+    if (liked) {
       setLiked(false);
-      setLocalLikes((n) => Math.max(0, n - 1));
-      removeBlogLiked(blog.id);
+      setLocalLikes((count) => Math.max(0, count - 1));
+      removeBlogLiked(blogId);
       return;
     }
 
     setLiked(true);
-    setLocalLikes((n) => n + 1);
+    setLocalLikes((count) => count + 1);
 
     try {
-      await submitWebsiteBlogLike(blog.id);
-      markBlogLiked(blog.id);
+      await submitWebsiteBlogLike(blogId);
+      markBlogLiked(blogId);
     } catch {
       setLiked(false);
-      setLocalLikes((n) => Math.max(0, n - 1));
-      removeBlogLiked(blog.id);
+      setLocalLikes((count) => Math.max(0, count - 1));
+      removeBlogLiked(blogId);
     }
   }
 
@@ -130,16 +167,25 @@ function AnimatedBlogCard({ blog, index, variant = 'animate-fade-in' }: Animated
     once: false,
   });
 
+  const imageUrl = getBlogImage(blog);
+
   return (
     <article ref={ref} className="blogpage-card" style={{ transitionDelay: `${index * 60}ms` }}>
       <div className="blogpage-image-wrap">
         <Image
-          src={getBlogImage(blog)}
-          alt={blog.title}
+          src={imageUrl}
+          alt={blog.title || 'Blog image'}
           width={420}
           height={260}
           className="blogpage-image"
           unoptimized
+          onError={(e) => {
+            const img = e.currentTarget;
+
+            if (!img.src.endsWith(DEFAULT_BLOG_IMAGE)) {
+              img.src = DEFAULT_BLOG_IMAGE;
+            }
+          }}
         />
       </div>
 
@@ -164,8 +210,9 @@ function AnimatedBlogCard({ blog, index, variant = 'animate-fade-in' }: Animated
               className={`blogpage-engagement-item ${liked ? 'liked' : ''}`}
               aria-label={`${localLikes} likes`}
               onClick={handleLikeClick}
+              style={liked ? { color: '#e53935' } : undefined}
             >
-              <Heart size={14} fill={liked ? 'currentColor' : 'none'} />
+              <Heart size={14} fill={liked ? '#e53935' : 'none'} />
               <span>{localLikes}</span>
             </button>
 
@@ -187,9 +234,10 @@ export default function BlogPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [page, setPage] = useState<number>(1);
-  const [limit] = useState<number>(10);
-  const CLIENT_PAGINATION_THRESHOLD = 200;
   const [totalPages, setTotalPages] = useState<number>(1);
+
+  const limit = 10;
+  const CLIENT_PAGINATION_THRESHOLD = 200;
 
   const heroMediaRef = useScrollAnimation<HTMLDivElement>({
     animationClass: 'animate-fade-in-right',
@@ -222,6 +270,7 @@ export default function BlogPage() {
     async function loadBlogs() {
       setIsLoading(true);
       setError(null);
+      setStatusMessage('');
 
       try {
         const firstResp = await fetchWebsiteBlogs(1, Math.max(10, limit), searchTerm);
@@ -232,25 +281,32 @@ export default function BlogPage() {
 
         if (total > 0 && total <= CLIENT_PAGINATION_THRESHOLD) {
           const allResp = await fetchWebsiteBlogs(1, total, searchTerm);
+
+          if (!isMounted) return;
+
           const allItems = allResp.data?.data ?? [];
 
           const pages = total <= 9 ? 1 : 1 + Math.ceil((total - 9) / 10);
+
           setTotalPages(pages);
 
-          const pageItems = (() => {
-            if (page === 1) return allItems.slice(0, 9);
-            const start = 9 + (page - 2) * 10;
-            return allItems.slice(start, start + 10);
-          })();
+          const pageItems =
+            page === 1
+              ? allItems.slice(0, 9)
+              : allItems.slice(9 + (page - 2) * 10, 9 + (page - 2) * 10 + 10);
 
           setBlogs(pageItems);
         } else {
           const resp = await fetchWebsiteBlogs(page, limit, searchTerm);
+
+          if (!isMounted) return;
+
           const items = resp.data?.data ?? [];
 
           setBlogs(items);
 
           const meta = resp.data?.meta;
+
           setTotalPages(
             meta?.totalPages ?? Math.max(1, Math.ceil((meta?.total ?? items.length) / limit)),
           );
@@ -258,7 +314,9 @@ export default function BlogPage() {
       } catch (fetchError) {
         if (isMounted) {
           setBlogs([]);
+
           setError(fetchError instanceof Error ? fetchError.message : 'Failed to load blogs');
+
           setStatusMessage('Backend connection failed. Check token/domain/CORS.');
         }
       } finally {
@@ -273,15 +331,23 @@ export default function BlogPage() {
     return () => {
       isMounted = false;
     };
-  }, [page, limit, searchTerm]);
+  }, [page, searchTerm]);
 
   return (
     <>
       <section className="blog-hero">
         <div className="blog-hero-media" ref={heroMediaRef}>
-          <Image
+          {/* <Image
             src="/assets/blogs/blog-1.webp"
             alt="Read Blog"
+            fill
+            priority
+            className="blog-hero-image"
+          /> */}
+
+          <Image
+            src="/assets/home/new-banner2.webp"
+            alt="Explore Blog Insights"
             fill
             priority
             className="blog-hero-image"
@@ -291,22 +357,12 @@ export default function BlogPage() {
         <div className="blog-hero-overlay"></div>
 
         <div className="blog-hero-content" ref={heroContentRef}>
-          <h1>Explore Insights</h1>
-
-          {/* <div className="blog-breadcrumb">
-            <Link href="/" className="blog-breadcrumb-home">
-              🏦 Home
-            </Link>
-
-            <span>&gt;</span>
-
-            <p>Blog</p>
-          </div> */}
+          {/* <h1>Explore Insights</h1> */}
 
           <div className="blog-breadcrumb">
             <Link href="/" className="blog-breadcrumb-home">
               <Image
-                src="/assets/home/home.png" // Replace with your image path
+                src="/assets/home/home.png"
                 alt="Home"
                 width={28}
                 height={38}
@@ -345,20 +401,33 @@ export default function BlogPage() {
           <br />
           <br />
 
-          {isLoading ? <p>Loading blogs...</p> : null}
+          {isLoading && <p>Loading blogs...</p>}
 
-          {!isLoading && error ? <p>{error}</p> : null}
+          {!isLoading && error && <p>{error}</p>}
 
-          {!isLoading && !error && statusMessage ? (
-            <p style={{ marginBottom: '16px', opacity: 0.75 }}>{statusMessage}</p>
-          ) : null}
+          {!isLoading && !error && statusMessage && (
+            <p
+              style={{
+                marginBottom: '16px',
+                opacity: 0.75,
+              }}
+            >
+              {statusMessage}
+            </p>
+          )}
 
           <div className="blogpage-grid">
-            {!isLoading && !error && filteredCards.length === 0 ? (
-              <div className="blogpage-card" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>
+            {!isLoading && !error && filteredCards.length === 0 && (
+              <div
+                className="blogpage-card"
+                style={{
+                  gridColumn: '1 / -1',
+                  textAlign: 'center',
+                }}
+              >
                 <p>No blogs found.</p>
               </div>
-            ) : null}
+            )}
 
             {filteredCards.map((blog, index) => {
               const variant =
@@ -368,7 +437,14 @@ export default function BlogPage() {
                     ? 'animate-fade-in'
                     : 'animate-fade-in-right';
 
-              return <AnimatedBlogCard key={blog.id} blog={blog} index={index} variant={variant} />;
+              return (
+                <AnimatedBlogCard
+                  key={String(blog.id)}
+                  blog={blog}
+                  index={index}
+                  variant={variant}
+                />
+              );
             })}
           </div>
 
@@ -377,7 +453,7 @@ export default function BlogPage() {
               className="blogpage-page"
               type="button"
               aria-label="Previous page"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={isLoading || page <= 1}
             >
               <ChevronLeft size={14} />
@@ -391,7 +467,7 @@ export default function BlogPage() {
               className="blogpage-page blogpage-page-arrow"
               type="button"
               aria-label="Next page"
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
               disabled={isLoading || page >= totalPages}
             >
               <ChevronRight size={14} />

@@ -1,6 +1,6 @@
 export default function VisionMissionSection() {
   return (
-    <section className="vision-mission-section">
+    <section id="vision-mission" className="vision-mission-section">
       <div className="vision-mission-container">
         <div className="vision-mission-card">
           <h2>Vision</h2>

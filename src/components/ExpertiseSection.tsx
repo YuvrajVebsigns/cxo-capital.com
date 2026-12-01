@@ -75,10 +75,10 @@ export default function AboutCioChoiceSection() {
   const cardRefs = [cardRef1, cardRef2, cardRef3, cardRef4];
 
   return (
-    <section ref={sectionRef} className="about-cio-section">
+    <section id="expertise" ref={sectionRef} className="about-cio-section">
       <div className="about-cio-container">
         <div className="about-cio-heading">
-          <div className="about-cio-label">
+          {/* <div className="about-cio-label">
             <Image
               src="/assets/icon.png"
               alt="Key Clients"
@@ -86,8 +86,19 @@ export default function AboutCioChoiceSection() {
               height={20}
               className="expertise-label-icon"
             />
-            <span className="about-cio-label-text">ABOUT CXO CAPITAL</span>
-          </div>
+            <span className="about-cio-label-text">What we do</span>
+          </div> */}
+
+          <span className="blogs-subtitle">
+            <Image
+              src="/assets/icon.png"
+              alt="Key Clients"
+              width={20}
+              height={20}
+              className="expertise-label-icon"
+            />
+            <span className="blogs-subtitle-text">What we do</span>
+          </span>
 
           {/* <h2 className="about-cio-title">
             ABOUT <span>CIO CHOICE</span>

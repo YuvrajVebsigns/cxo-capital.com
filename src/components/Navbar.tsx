@@ -11,6 +11,7 @@ export default function Navbar() {
 
   const [isHidden, setIsHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [advisoryOpen, setAdvisoryOpen] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [redCarpetOpen, setRedCarpetOpen] = useState(false);
@@ -46,6 +47,7 @@ export default function Navbar() {
     if (dropdownTimer.current) clearTimeout(dropdownTimer.current);
     if (hideTimer.current) clearTimeout(hideTimer.current);
     setMobileOpen(false);
+    setAboutOpen(false);
     setAdvisoryOpen(false);
     setRedCarpetOpen(false);
     // setRecognizedOpen(false);
@@ -55,8 +57,11 @@ export default function Navbar() {
     setIsHidden(false);
   };
 
-  const openDropdown = (type: 'advisory' | 'redCarpet' | 'recognized' | 'media' | 'process') => {
+  const openDropdown = (
+    type: 'about' | 'advisory' | 'redCarpet' | 'recognized' | 'media' | 'process',
+  ) => {
     if (dropdownTimer.current) clearTimeout(dropdownTimer.current);
+    setAboutOpen(type === 'about');
     setAdvisoryOpen(type === 'advisory');
     setRedCarpetOpen(type === 'redCarpet');
     // setRecognizedOpen(type === 'recognized');
@@ -68,6 +73,7 @@ export default function Navbar() {
   const closeDropdowns = () => {
     if (dropdownTimer.current) clearTimeout(dropdownTimer.current);
     dropdownTimer.current = setTimeout(() => {
+      setAboutOpen(false);
       setAdvisoryOpen(false);
       setRedCarpetOpen(false);
       // setRecognizedOpen(false);
@@ -163,13 +169,64 @@ export default function Navbar() {
             Home
           </Link>
 
-          <Link
-            href="/aboutus"
-            className={`nav-link ${pathname?.startsWith('/aboutus') ? 'active' : ''}`}
-            onClick={closeMobileMenu}
+          <div
+            className={`nav-dropdown ${aboutOpen ? 'open' : ''}`}
+            onMouseEnter={() => !isMobile && openDropdown('about')}
+            onMouseLeave={() => !isMobile && closeDropdowns()}
           >
-            About Us
-          </Link>
+            <button
+              type="button"
+              className={`nav-link ${
+                pathname?.startsWith('/aboutus') || pathname === '/foundermessage' ? 'active' : ''
+              }`}
+              aria-expanded={aboutOpen}
+              onClick={() => {
+                setAboutOpen((isOpen) => !isOpen);
+                setAdvisoryOpen(false);
+                setRedCarpetOpen(false);
+                setMediaOpen(false);
+              }}
+            >
+              About Us
+              <ChevronDown
+                size={16}
+                style={{
+                  transform: aboutOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: '0.3s ease',
+                }}
+              />
+            </button>
+
+            <div className="mega-panel nav-year-dropdown">
+              <ul>
+                {/* <li>
+                  <Link href="/aboutus" className="mega-item" onClick={closeMobileMenu}>
+                    About Us
+                  </Link>
+                </li> */}
+                <li>
+                  <Link href="/#expertise" className="mega-item" onClick={closeMobileMenu}>
+                    What we do
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#vision-mission" className="mega-item" onClick={closeMobileMenu}>
+                    Vision &amp; Mission
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#team" className="mega-item" onClick={closeMobileMenu}>
+                    Leadership Team
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/foundermessage" className="mega-item" onClick={closeMobileMenu}>
+                    Founder&apos;s Message
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
 
           <div
             className={`nav-dropdown advisory-dropdown ${advisoryOpen ? 'open' : ''}`}
@@ -182,6 +239,7 @@ export default function Navbar() {
               aria-expanded={advisoryOpen}
               onClick={() => {
                 setAdvisoryOpen((s) => !s);
+                setAboutOpen(false);
                 setRedCarpetOpen(false);
                 // setRecognizedOpen(false);
                 setMediaOpen(false);
@@ -391,6 +449,7 @@ export default function Navbar() {
               aria-expanded={redCarpetOpen}
               onClick={() => {
                 setRedCarpetOpen((s) => !s);
+                setAboutOpen(false);
                 setAdvisoryOpen(false);
                 // setRecognizedOpen(false);
                 setMediaOpen(false);
@@ -446,6 +505,7 @@ export default function Navbar() {
               aria-expanded={mediaOpen}
               onClick={() => {
                 setMediaOpen((s) => !s);
+                setAboutOpen(false);
                 setAdvisoryOpen(false);
                 setRedCarpetOpen(false);
                 // setRecognizedOpen(false);

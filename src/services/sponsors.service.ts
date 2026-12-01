@@ -27,14 +27,20 @@ function getLogoUrl(logo: unknown): string | undefined {
 
   if (!isRecord(logo)) return undefined;
 
-  return (
-    (typeof logo.original === 'string' && logo.original) ||
-    (typeof logo.medium === 'string' && logo.medium) ||
-    (typeof logo.small === 'string' && logo.small) ||
-    (typeof logo.thumbnail === 'string' && logo.thumbnail) ||
-    (typeof logo.large === 'string' && logo.large) ||
-    undefined
-  );
+  const sources = [logo, isRecord(logo.urlVariants) ? logo.urlVariants : undefined];
+  const urlKeys = ['original', 'large', 'medium', 'small', 'thumbnail', 'url', 'src', 'path'];
+
+  for (const source of sources) {
+    if (!source) continue;
+
+    for (const key of urlKeys) {
+      const url = source[key];
+
+      if (typeof url === 'string' && url.trim()) return url.trim();
+    }
+  }
+
+  return undefined;
 }
 
 export function normalizeSponsorRecord(raw: unknown): WebsiteSponsor | null {
@@ -48,9 +54,9 @@ export function normalizeSponsorRecord(raw: unknown): WebsiteSponsor | null {
 
   return {
     id,
-    name: companyName || name || 'Sponsor',
+    name: name || companyName || 'Sponsor',
     companyName,
-    logoUrl: getLogoUrl(raw.logo),
+    logoUrl: getLogoUrl(raw.logo ?? raw.logoUrl ?? raw.logoImage),
     website: typeof raw.website === 'string' ? raw.website : undefined,
     tier: typeof raw.tier === 'string' ? raw.tier : undefined,
     description: typeof raw.description === 'string' ? raw.description : undefined,

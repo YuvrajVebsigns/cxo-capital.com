@@ -7,51 +7,23 @@ import { useState, useEffect } from 'react';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { fetchWebsiteEvents, WebsiteEvent } from '@/services/events.service';
 
-// function getStoredWebsiteId(): string | undefined {
-//   if (typeof window === 'undefined') return undefined;
-
-//   try {
-//     const raw = window.localStorage.getItem('websiteAuth');
-//     if (!raw) return undefined;
-
-//     const parsed: unknown = JSON.parse(raw);
-//     if (typeof parsed === 'object' && parsed !== null && 'websiteId' in parsed) {
-//       const websiteId = (parsed as { websiteId?: unknown }).websiteId;
-//       return typeof websiteId === 'string' ? websiteId : undefined;
-//     }
-//   } catch {
-//     return undefined;
-//   }
-
-//   return undefined;
-// }
+const FALLBACK_IMAGE = '/assets/blogs/blog-1.webp';
 
 export default function ProjectsSection() {
-  // const [activeVideo, setActiveVideo] = useState<number | null>(null);
-
   const [events, setEvents] = useState<WebsiteEvent[] | null>(null);
 
   useEffect(() => {
-    fetchWebsiteEvents()
-      .then((data) => {
-        if (Array.isArray(data) && data.length) setEvents(data);
-        else setEvents([]);
-      })
-      .catch(() => setEvents([]));
-  }, []);
+    fetchWebsiteEvents().then((response) => {
+      const data = Array.isArray(response) ? response : [];
 
-  // const videos = [
-  //   {
-  //     category: 'Videos',
-  //     title: 'Interactive Learning Platform',
-  //     videoUrl: 'https://www.youtube.com/embed/o4LM01aE1PQ',
-  //   },
-  //   {
-  //     category: 'Videos',
-  //     title: 'Environmental Impact Dashboard',
-  //     videoUrl: 'https://www.youtube.com/embed/aQbU67vShTo',
-  //   },
-  // ];
+      // console.log('Events:', data);
+      setEvents(data);
+    });
+    // .catch((error) => {
+    //   // console.error('Events API Error:', error);
+    //   setEvents([]);
+    // });
+  }, []);
 
   const customLeftRef = useScrollAnimation<HTMLDivElement>({
     animationClass: 'animate-fade-in-left',
@@ -65,26 +37,78 @@ export default function ProjectsSection() {
     threshold: 0.12,
   });
 
-  // const videoLeftRef = useScrollAnimation<HTMLDivElement>({
-  //   animationClass: 'animate-fade-in-left',
-  //   initialTransform: 'translateX(-40px)',
-  //   threshold: 0.12,
-  // });
+  // Extract image from actual API response
+  const getImageUrl = (item: WebsiteEvent): string => {
+    const banner = item.bannerImage as
+      | string
+      | {
+          original?: string;
+          thumbnail?: string;
+          small?: string;
+          medium?: string;
+          large?: string;
+          url?: string;
+          src?: string;
+          path?: string;
+        }
+      | undefined;
 
-  // const videoRightRef = useScrollAnimation<HTMLDivElement>({
-  //   animationClass: 'animate-fade-in-right',
-  //   initialTransform: 'translateX(40px)',
-  //   threshold: 0.12,
-  // });
+    if (typeof banner === 'string' && banner.trim()) {
+      return banner;
+    }
+
+    if (banner && typeof banner === 'object') {
+      const imageUrl =
+        banner.original ||
+        banner.large ||
+        banner.medium ||
+        banner.small ||
+        banner.thumbnail ||
+        banner.url ||
+        banner.src ||
+        banner.path;
+
+      if (imageUrl) return imageUrl;
+    }
+
+    const bannerImageId = item['bannerImageId'] as
+      | {
+          url?: string;
+          urlVariants?: {
+            thumbnail?: string;
+            small?: string;
+            medium?: string;
+            large?: string;
+          };
+        }
+      | undefined;
+
+    if (bannerImageId?.urlVariants) {
+      return (
+        bannerImageId.urlVariants.large ||
+        bannerImageId.urlVariants.medium ||
+        bannerImageId.urlVariants.small ||
+        bannerImageId.urlVariants.thumbnail ||
+        bannerImageId.url ||
+        FALLBACK_IMAGE
+      );
+    }
+
+    if (typeof item.image === 'string' && item.image) {
+      return item.image;
+    }
+
+    if (typeof item.heroImage === 'string' && item.heroImage) {
+      return item.heroImage;
+    }
+
+    return FALLBACK_IMAGE;
+  };
 
   return (
     <section className="project-section">
       <div className="project-container">
-        <div className="project-heading">
-          {/* <h2 className="project-title">
-            Our Work <span>Highlights.</span>
-          </h2> */}
-        </div>
+        <div className="project-heading"></div>
 
         <div className="project-top-bar">
           <h6 className="project-subtitle">
@@ -98,16 +122,8 @@ export default function ProjectsSection() {
             <span>OUR EVENTS</span>
           </h6>
 
-          {/* <Link href="/events" className="talk-btn1">
-            <span>More Events</span>
-            <div className="talk-btn-icon">
-              <ArrowUpRight size={18} />
-            </div>
-          </Link> */}
-
           <Link href="/events" className="blogs-more-btn">
-            <span>More Events </span>
-
+            <span>More Events</span>
             <span className="blogs-more-icon">
               <ArrowUpRight size={16} />
             </span>
@@ -120,32 +136,35 @@ export default function ProjectsSection() {
           ) : events.length === 0 ? (
             <div className="events-empty">No events available.</div>
           ) : (
-            // show only the first two events
-            events.slice(0, 2).map((item: WebsiteEvent, index: number) => {
-              const title = String(
-                item.title ??
-                  (item['name'] as unknown) ??
-                  (item['eventName'] as unknown) ??
-                  'Event',
-              );
-              const slug =
-                item.id && typeof item.id === 'string'
-                  ? String(item.id)
-                  : title
-                      .toLowerCase()
-                      .replace(/\s+/g, '-')
-                      .replace(/[^a-z0-9-]/g, '');
+            events.slice(0, 2).map((item, index) => {
+              const title = String(item.title ?? item['name'] ?? item['eventName'] ?? 'Event');
 
-              const imageSrc = String(
-                item.image ?? item.heroImage ?? item.banner ?? '/assets/blogs/blog-1.webp',
+              const slug = String(
+                item['slug'] || item.id || title.toLowerCase().replace(/\s+/g, '-'),
               );
-              const category = String(item.category ?? 'Events');
+
+              const imageSrc = getImageUrl(item);
+
+              const category = String(item.category ?? item.type ?? 'Events');
 
               return (
                 <Link key={slug} href={`/events/${slug}`}>
                   <div className="project-card" ref={index === 0 ? customLeftRef : customRightRef}>
-                    <div className="project-image-wrap">
-                      <Image src={imageSrc} alt={title} fill className="project-image" />
+                    <div className="project-image-wrap project-image-wrap--contain">
+                      <img
+                        src={imageSrc}
+                        alt={title}
+                        className="project-image project-image--contain"
+                        loading="lazy"
+                        onError={(e) => {
+                          const img = e.currentTarget;
+
+                          // console.error('Event image failed:', img.src);
+
+                          img.onerror = null;
+                          img.src = FALLBACK_IMAGE;
+                        }}
+                      />
                     </div>
 
                     <div className="project-overlay">
@@ -161,62 +180,6 @@ export default function ProjectsSection() {
             })
           )}
         </div>
-        {/* 
-        <div className="project-top-bar">
-          <h6 className="project-subtitle">⬢ Video Showcase</h6>
-
-          <Link href="/videos" className="talk-btn">
-            <span>More Videos</span>
-            <div className="talk-btn-icon">
-              <ArrowUpRight size={18} />
-            </div>
-          </Link>
-        </div> */}
-
-        {/* <div className="project-grid">
-          {videos.map((item, index) => (
-            <div
-              key={index}
-              className="project-card"
-              ref={index === 0 ? videoLeftRef : videoRightRef}
-            > */}
-        {/* <div className="project-video-wrap" style={{ position: 'relative' }}>
-                <iframe
-                  key={activeVideo === index ? `play-${index}` : `pause-${index}`}
-                  src={
-                    activeVideo === index
-                      ? `${item.videoUrl}?autoplay=1&rel=0`
-                      : `${item.videoUrl}?rel=0`
-                  }
-                  title={item.title}
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-
-                {activeVideo !== index && (
-                  <div
-                    onClick={() => setActiveVideo(index)}
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      cursor: 'pointer',
-                      zIndex: 5,
-                    }}
-                  />
-                )}
-              </div> */}
-
-        {/* <div className="project-overlay">
-                <span className="project-category">{item.category}</span>
-
-                <div className="project-content">
-                  <h3>{item.title}</h3>
-                </div>
-              </div> */}
-        {/* </div>
-          ))}
-        </div> */}
       </div>
     </section>
   );

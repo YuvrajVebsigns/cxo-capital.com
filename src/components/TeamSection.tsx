@@ -8,19 +8,19 @@ export default function TeamSection() {
   const teamMembers = [
     {
       name: 'Anoop Mathur',
-      role: 'Founder',
+      role: 'Founder, CXO Capital',
       image: '/assets/team/AnoopMathur1.png',
       linkedin: 'https://www.linkedin.com/in/mathuranoop',
     },
-    {
-      name: 'Sudhir Kamath',
-      role: 'Country Director',
-      image: '/assets/team/Sudhir-Kamath1.png',
-      linkedin: 'https://www.linkedin.com/in/sudhir-kamath-9a6baa4',
-    },
+    // {
+    //   name: 'Sudhir Kamath',
+    //   role: 'Country Director',
+    //   image: '/assets/team/Sudhir-Kamath1.png',
+    //   linkedin: 'https://www.linkedin.com/in/sudhir-kamath-9a6baa4',
+    // },
     {
       name: 'Sadanand Manda',
-      role: 'Head Sales & Event Operations',
+      role: 'Head, Operations, CXO Capital',
       image: '/assets/team/Sadanand-Manda1.png',
       linkedin: 'https://www.linkedin.com/in/sadanandmanda',
     },
@@ -57,7 +57,7 @@ export default function TeamSection() {
   }, []);
 
   return (
-    <section className="team-section">
+    <section id="team" className="team-section">
       <div className="team-container">
         <div className="team-layout">
           <div className="team-heading-box">

@@ -7,6 +7,8 @@ import ProjectsSection from '@/components/ProjectsSection';
 // import ResearchSection from '@/components/ResearchSection';
 // import Brands from '@/components/Brands';
 // import FAQSection from '@/components/FAQSection';
+import ConnectingEcosystem from '@/components/ConnectingEcosystem';
+import JoinCommunity from '@/components/JoinCommunity';
 import VisionMissionSection from '@/components/Vision-Mission';
 import ContactSection from '@/components/ContactSection';
 import BlogsSection from '@/components/BlogsSection';
@@ -23,13 +25,16 @@ export default function Home() {
       <TeamSection />
       {/* <KeyClient />  */}
       <ProjectsSection />
+
       {/* <ResearchSection /> */}
       {/* <Brands />
       <FAQSection /> */}
       <BlogsSection />
+      <ConnectingEcosystem />
+
       <VisionMissionSection />
       <ContactSection />
-
+      <JoinCommunity />
       {/* <DialoguesSection /> */}
       {/* </div> */}
     </main>

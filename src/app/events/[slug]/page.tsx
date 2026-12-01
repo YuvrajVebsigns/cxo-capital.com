@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { ArrowUpLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { FaFacebookF, FaInstagram, FaLink, FaWhatsapp, FaXTwitter } from 'react-icons/fa6';
 import ClientErrorBoundary from '@/components/ClientErrorBoundary';
 import EventDetailsAnimated from '@/components/EventDetailsAnimated';
 import EventSponsorsSection from '@/components/EventSponsorsSection';
@@ -14,6 +15,8 @@ import {
   fetchWebsiteEvents,
   type WebsiteEvent,
 } from '@/services/events.service';
+import { resolveEventSponsors } from '@/lib/event-sponsors';
+import type { WebsiteSponsor } from '@/services/sponsors.service';
 
 type EventSection = {
   heading: string;
@@ -32,6 +35,43 @@ function getEventField(event: WebsiteEvent, key: string): unknown {
   return (event as unknown as Record<string, unknown>)[key];
 }
 
+function getImageUrl(value: unknown): string | undefined {
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim();
+  }
+
+  if (!isRecord(value)) return undefined;
+
+  const imageSources = [value, isRecord(value.urlVariants) ? value.urlVariants : undefined];
+  const urlKeys = ['original', 'large', 'medium', 'small', 'thumbnail', 'url', 'src', 'path'];
+
+  for (const source of imageSources) {
+    if (!source) continue;
+
+    for (const key of urlKeys) {
+      const url = source[key];
+
+      if (typeof url === 'string' && url.trim()) {
+        return url.trim();
+      }
+    }
+  }
+
+  return undefined;
+}
+
+function getEventImage(event: WebsiteEvent): string | undefined {
+  const imageFields = ['bannerImage', 'bannerImageId', 'image', 'heroImage', 'banner'];
+
+  for (const field of imageFields) {
+    const imageUrl = getImageUrl(getEventField(event, field));
+
+    if (imageUrl) return imageUrl;
+  }
+
+  return undefined;
+}
+
 function openExternal(url: string) {
   try {
     window.open(url, '_blank', 'noopener');
@@ -46,9 +86,10 @@ export default function EventDetailsPage() {
   const slug: string = Array.isArray(params?.slug) ? (params.slug[0] ?? '') : (params?.slug ?? '');
 
   const [event, setEvent] = useState<WebsiteEvent | null>(null);
+  const [eventSponsors, setEventSponsors] = useState<WebsiteSponsor[]>([]);
+  const [eventSponsorsError, setEventSponsorsError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showShareOptions, setShowShareOptions] = useState(false);
 
   function extractTextFromContent(content: unknown): string {
     if (!content) return '';
@@ -112,6 +153,8 @@ export default function EventDetailsPage() {
 
       setIsLoading(true);
       setError(null);
+      setEventSponsors([]);
+      setEventSponsorsError(null);
 
       try {
         let loadedEvent = await fetchWebsiteEventByIdOrSlug(slug);
@@ -133,12 +176,27 @@ export default function EventDetailsPage() {
           }
         }
 
+        let sponsors: WebsiteSponsor[] = [];
+        let sponsorLoadError: string | null = null;
+
+        if (loadedEvent) {
+          try {
+            sponsors = await resolveEventSponsors(loadedEvent);
+          } catch {
+            sponsorLoadError = 'Event sponsors could not be loaded.';
+          }
+        }
+
         if (isMounted) {
+          setEventSponsors(sponsors);
+          setEventSponsorsError(sponsorLoadError);
           setEvent(loadedEvent);
           setError(loadedEvent ? null : 'Event not found.');
         }
       } catch (loadError) {
         if (isMounted) {
+          setEventSponsors([]);
+          setEventSponsorsError(null);
           setEvent(null);
           setError(loadError instanceof Error ? loadError.message : 'Failed to load event');
         }
@@ -160,25 +218,21 @@ export default function EventDetailsPage() {
   async function handleShareWhatsApp() {
     const waUrl = `https://web.whatsapp.com/send?text=${encodeURIComponent(shareUrl)}`;
     openExternal(waUrl);
-    setShowShareOptions(false);
   }
 
   async function handleShareFacebook() {
     const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
     openExternal(fbUrl);
-    setShowShareOptions(false);
   }
 
   async function handleShareTwitter() {
     const twUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(displayTitle || '')}&url=${encodeURIComponent(shareUrl)}`;
     openExternal(twUrl);
-    setShowShareOptions(false);
   }
 
   async function handleShareInstagram() {
     const igWeb = `https://www.instagram.com/?url=${encodeURIComponent(shareUrl)}`;
     openExternal(igWeb);
-    setShowShareOptions(false);
   }
 
   async function copyLinkToClipboard() {
@@ -264,12 +318,7 @@ export default function EventDetailsPage() {
       getEventField(event, 'organizer') ?? getEventField(event, 'author') ?? 'CORE Media',
     ),
     date: String(getEventField(event, 'startsAt') ?? getEventField(event, 'date') ?? ''),
-    heroImage: String(
-      getEventField(event, 'image') ??
-        getEventField(event, 'heroImage') ??
-        getEventField(event, 'banner') ??
-        '/assets/blogs/blog-1.webp',
-    ),
+    heroImage: getEventImage(event),
     badge: String(getEventField(event, 'category') ?? 'Events'),
     summary: extractTextFromContent(
       getEventField(event, 'description') ?? getEventField(event, 'summary') ?? '',
@@ -389,7 +438,7 @@ export default function EventDetailsPage() {
         <ClientErrorBoundary>
           <EventDetailsAnimated featuredEvent={featuredEvent} readableSlug={readableSlug} />
 
-          <EventSponsorsSection />
+          <EventSponsorsSection sponsors={eventSponsors} error={eventSponsorsError} />
 
           {contentBlocks.length > 0 ? (
             <div>{contentBlocks.map((block, index) => renderBlock(block, index))}</div>
@@ -427,28 +476,15 @@ export default function EventDetailsPage() {
               </Link>
             </div> */}
 
-            <div className="event-registration-wrap">
-              {' '}
+            <div className="event-action-row">
               <Link href="/register" className="event-action-btn">
-                {' '}
-                <span>Registration</span>{' '}
+                <span>Registration</span>
                 <span className="event-action-btn-icon">
-                  {' '}
-                  <ArrowUpRight size={18} />{' '}
-                </span>{' '}
-              </Link>{' '}
-            </div>
-
-            <div style={{ marginTop: 24 }}>
+                  <ArrowUpRight size={18} />
+                </span>
+              </Link>
               <div className="share-container">
-                <button
-                  type="button"
-                  className="backbutton"
-                  onClick={() => setShowShareOptions((s) => !s)}
-                  aria-expanded={showShareOptions}
-                  aria-haspopup="menu"
-                  id="share-button"
-                >
+                <button type="button" className="backbutton">
                   <span>Share Event</span>
                   <div className="backbutton-icon">
                     <ArrowUpRight size={18} />
@@ -457,49 +493,57 @@ export default function EventDetailsPage() {
 
                 <br />
 
-                {showShareOptions ? (
-                  <div className="share-popup" role="menu" aria-labelledby="share-button">
-                    <button
-                      type="button"
-                      onClick={handleShareWhatsApp}
-                      className="share-option whatsapp"
-                    >
-                      <span>WhatsApp</span>
-                    </button>
+                <div className="share-popup" role="group" aria-label="Share this event">
+                  <button
+                    type="button"
+                    onClick={handleShareWhatsApp}
+                    className="share-option whatsapp"
+                    aria-label="Share on WhatsApp"
+                    title="WhatsApp"
+                  >
+                    <FaWhatsapp aria-hidden="true" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={handleShareFacebook}
-                      className="share-option facebook"
-                    >
-                      <span>Facebook</span>
-                    </button>
+                  <button
+                    type="button"
+                    onClick={handleShareFacebook}
+                    className="share-option facebook"
+                    aria-label="Share on Facebook"
+                    title="Facebook"
+                  >
+                    <FaFacebookF aria-hidden="true" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={handleShareTwitter}
-                      className="share-option twitter"
-                    >
-                      <span>Twitter</span>
-                    </button>
+                  <button
+                    type="button"
+                    onClick={handleShareTwitter}
+                    className="share-option twitter"
+                    aria-label="Share on X"
+                    title="X"
+                  >
+                    <FaXTwitter aria-hidden="true" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={handleShareInstagram}
-                      className="share-option instagram"
-                    >
-                      <span>Instagram</span>
-                    </button>
+                  <button
+                    type="button"
+                    onClick={handleShareInstagram}
+                    className="share-option instagram"
+                    aria-label="Open Instagram"
+                    title="Instagram"
+                  >
+                    <FaInstagram aria-hidden="true" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={copyLinkToClipboard}
-                      className="share-option copy"
-                    >
-                      <span>Copy Link</span>
-                    </button>
-                  </div>
-                ) : null}
+                  <button
+                    type="button"
+                    onClick={copyLinkToClipboard}
+                    className="share-option copy"
+                    aria-label="Copy event link"
+                    title="Copy link"
+                  >
+                    <FaLink aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

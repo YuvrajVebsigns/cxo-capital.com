@@ -15,7 +15,7 @@ type FeaturedEvent = {
   author: string;
   date: string;
   comments?: string;
-  heroImage: string;
+  heroImage?: string;
   badge?: string;
   summary?: string;
   sections: Section[];
@@ -57,15 +57,18 @@ export default function EventDetailsAnimated({
   return (
     <>
       <div className="event-details-hero" ref={heroRef}>
-        <div className="event-details-image-wrap">
-          <Image
-            src={featuredEvent.heroImage}
-            alt={featuredEvent.title}
-            fill
-            priority
-            className="event-details-image"
-          />
-        </div>
+        {featuredEvent.heroImage ? (
+          <div className="event-details-image-wrap">
+            <Image
+              src={featuredEvent.heroImage}
+              alt={featuredEvent.title}
+              fill
+              priority
+              unoptimized
+              className="event-details-image"
+            />
+          </div>
+        ) : null}
 
         <div className="event-details-headline">
           <span className="event-details-badge">{featuredEvent.badge}</span>

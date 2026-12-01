@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-// import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 
@@ -45,48 +44,28 @@ export default function FoundersMessage() {
 
           {/* DESCRIPTION */}
           <p className="founder-description">
-            At CORE Media, our purpose has always been to create meaningful platforms that bring
-            together technology leaders, enterprises, innovators, and solution providers to exchange
-            ideas, build trusted relationships, and unlock new business opportunities. As the B2B
-            technology landscape continues to evolve, we remain committed to creating experiences
-            that inspire collaboration, encourage innovation, and deliver measurable value for every
-            stakeholder.
+            At CXO Capital, we are steadfast in our belief that true innovation is born from
+            collaboration. This platform is curated specifically for ICT leaders to connect,
+            exchange insights and collectively shape the future of technology in the Middle East.
           </p>
+
           <p className="founder-description">
-            {' '}
-            Our flagship platform, CIO CHOICE, reflects this commitment. As one of India&apos;s most
-            respected technology recognition platforms, it empowers the country&apos;s CIO community
-            to recognize the ICT brands they trust the most. Alongside our portfolio of executive
-            forums, leadership summits, awards, and digital engagement platforms, we continue to
-            build communities that foster knowledge sharing, celebrate excellence, and strengthen
-            the technology ecosystem.
-          </p>
-          <p className="founder-description">
-            Everything we do is driven by a customer-first mindset. From bespoke events and
-            Account-Based Marketing (ABM) programs to executive roundtables and digital content
-            solutions, our focus is on helping brands reach the right decision-makers with
-            relevance, authenticity, and impact. We believe that every engagement should create
-            lasting relationships, meaningful conversations, and measurable business outcomes.
-          </p>
-          <p className="founder-description">
-            As we look ahead, our vision remains clear—to continue building trusted platforms that
-            connect people, ideas, and opportunities. We don&apos;t simply organize events or create
-            campaigns; we create environments where partnerships flourish, innovation is recognized,
-            and businesses are empowered to grow.
-          </p>
-          <p className="founder-description">
-            Thank you for being part of our journey. We look forward to shaping the future of
-            technology engagement together.
+            Our mission is to foster a dynamic ecosystem where CXOs, industry titans and visionary
+            startups come together to spearhead transformative growth and drive technological
+            advancement. In an era of rapid change, our goal is to empower the ICT community to
+            navigate the complexities of the digital age. We are committed to ensuring that every
+            challenge is met with strategic foresight and collective expertise.
           </p>
 
           {/* QUOTE */}
           {/* <blockquote className="founder-quote">
             <p>
-              “We innovate to build relationships that deliver exceptional results, every single
-              time.”
+              “We innovate to build relationships that deliver exceptional
+              results, every single time.”
             </p>
           </blockquote> */}
 
+          {/* READ MORE */}
           {/* <div className="founder-readmore-wrap">
             <Link href="/aboutus" className="founder-readmore-btn">
               Read more
@@ -94,10 +73,24 @@ export default function FoundersMessage() {
           </div> */}
 
           {/* AUTHOR */}
-          {/* <div className="founder-author">
+          <div className="founder-author">
             <h3>Anoop Mathur</h3>
-            <span>Founder, CORE MEDIA</span>
-          </div> */}
+
+            <div className="founder-author-details">
+              <span>Founder, CORE MEDIA</span>
+
+              <Link
+                href="https://www.linkedin.com/in/mathuranoop"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="founder-linkedin"
+                aria-label="Anoop Mathur LinkedIn profile"
+                title="View LinkedIn Profile"
+              >
+                in
+              </Link>
+            </div>
+          </div>
 
           {/* BUTTON */}
           <Link href="/#contact-section" className="founder-btn">
