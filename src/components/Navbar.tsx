@@ -263,7 +263,7 @@ export default function Navbar() {
                     className="mega-item"
                     onClick={closeMobileMenu}
                   >
-                    CIO Powerlist
+                    CIO Powerlist MEA
                   </Link>
                 </li>
 
@@ -293,7 +293,7 @@ export default function Navbar() {
                     className="mega-item"
                     onClick={closeMobileMenu}
                   >
-                    CIO Choice
+                    CIO Choice MEA
                   </Link>
                 </li>
               </ul>
@@ -533,7 +533,7 @@ export default function Navbar() {
                   </Link>
                 </li>
 
-                <li>
+                {/* <li>
                   <Link
                     href="/join-the-community/what-cios-think-of-us"
                     className="mega-item"
@@ -541,7 +541,7 @@ export default function Navbar() {
                   >
                     What CIOs think of us
                   </Link>
-                </li>
+                </li> */}
               </ul>
             </div>
           </div>

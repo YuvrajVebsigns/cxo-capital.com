@@ -103,7 +103,7 @@ export default function CIOpowerlistPage() {
     <main>
       <section className="hero-section">
         <Image
-          src="/assets/hero/hero-crown.png"
+          src="/assets/hero/heroo.webp"
           alt="CIO Powerlist"
           width={1400}
           height={800}

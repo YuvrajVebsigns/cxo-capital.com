@@ -35,15 +35,19 @@ function getBlogImage(blog: WebsiteBlogItem): string {
   if (image && typeof image === 'object') {
     const imageData = image as Record<string, unknown>;
 
-    const imageUrl =
-      imageData['large'] ||
-      imageData['medium'] ||
-      imageData['original'] ||
-      imageData['small'] ||
-      imageData['thumbnail'];
+    const imageUrl = [
+      imageData['original'],
+      imageData['large'],
+      imageData['medium'],
+      imageData['small'],
+      imageData['thumbnail'],
+    ].find(
+      (candidate): candidate is string =>
+        typeof candidate === 'string' && Boolean(candidate.trim()),
+    );
 
-    if (typeof imageUrl === 'string' && imageUrl.trim()) {
-      return imageUrl;
+    if (imageUrl) {
+      return imageUrl.trim();
     }
   }
 

@@ -1,21 +1,7 @@
-// import React from 'react';
-
-// export default function CIOchoicePage() {
-//   return (
-//     <main>
-//       <h1>CXO Hub</h1>
-//     </main>
-//   );
-// }
-
 'use client';
 
-// import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-// import Link from 'next/link';
-// import { ArrowUpRight } from 'lucide-react';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
-// import { fetchWebsiteEvents, type WebsiteEvent } from '@/services/events.service';
 
 const cards = [
   {
@@ -45,8 +31,6 @@ const cards = [
 ];
 
 export default function CIOpowerlistPage() {
-  // const [events, setEvents] = useState<WebsiteEvent[] | null>(null);
-
   const sectionRef = useScrollAnimation<HTMLDivElement>({
     animationClass: 'animate-fade-in-up',
     initialTransform: 'translateY(40px)',
@@ -76,43 +60,29 @@ export default function CIOpowerlistPage() {
     threshold: 0.2,
   });
 
-  // const customLeftRef = useScrollAnimation<HTMLDivElement>({
-  //   animationClass: 'animate-fade-in-left',
-  //   initialTransform: 'translateX(-40px)',
-  //   threshold: 0.12,
-  // });
-
-  // const customRightRef = useScrollAnimation<HTMLDivElement>({
-  //   animationClass: 'animate-fade-in-right',
-  //   initialTransform: 'translateX(40px)',
-  //   threshold: 0.12,
-  // });
-
   const cardRefs = [cardRef1, cardRef2, cardRef3, cardRef4];
-
-  // useEffect(() => {
-  //   fetchWebsiteEvents()
-  //     .then((data) => {
-  //       if (Array.isArray(data) && data.length) setEvents(data);
-  //       else setEvents([]);
-  //     })
-  //     .catch(() => setEvents([]));
-  // }, []);
 
   return (
     <main>
+      {/* Hero Video Section */}
       <section className="hero-section">
-        <Image
-          src="/assets/hero/hero-choice.png"
-          alt="CIO Powerlist"
-          width={1400}
-          height={800}
-          priority
-          className="hero-image"
-        />
+        <video
+          className="hero-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-label="CIO Choice introduction video"
+        >
+          <source src="/assets/hero/mea22.mp4" type="video/mp4" />
+          Your browser does not support HTML video.
+        </video>
+
         <div className="hero-overlay" />
       </section>
 
+      {/* About Us Section */}
       <section ref={sectionRef} className="aboutsection1-section">
         <div className="aboutsection1-container">
           <div className="aboutsection1-heading">
@@ -124,6 +94,7 @@ export default function CIOpowerlistPage() {
                 height={20}
                 className="aboutsection1-label-icon"
               />
+
               <span className="aboutsection1-label-text">About Us</span>
             </div>
 
@@ -151,6 +122,7 @@ export default function CIOpowerlistPage() {
                 </div>
 
                 <h3 className="aboutsection1-card-title">{card.title}</h3>
+
                 <p className="aboutsection1-card-description">{card.description}</p>
               </div>
             ))}
@@ -158,94 +130,14 @@ export default function CIOpowerlistPage() {
         </div>
       </section>
 
-      {/* <section className="project-section">
-        <div className="project-container">
-          <div className="project-heading">
-            <h2 className="project-title">
-              Our Work <span>Highlights.</span>
-            </h2>
-          </div>
-
-          <div className="project-top-bar">
-            <h6 className="project-subtitle">
-              <Image
-                src="/assets/icon.png"
-                alt="Custom Events"
-                width={20}
-                height={20}
-                className="expertise-label-icon"
-              />
-              <span>CUSTOM EVENTS</span>
-            </h6>
-
-            <Link href="/events" className="talk-btn">
-              <span>More Events</span>
-              <div className="talk-btn-icon">
-                <ArrowUpRight size={18} />
-              </div>
-            </Link>
-          </div>
-
-          <div className="project-grid">
-            {events === null ? (
-              <div className="events-loading">Loading events…</div>
-            ) : events.length === 0 ? (
-              <div className="events-empty">No events available.</div>
-            ) : (
-              events.slice(0, 2).map((item: WebsiteEvent, index: number) => {
-                const title = String(
-                  item.title ??
-                    (item['name'] as unknown) ??
-                    (item['eventName'] as unknown) ??
-                    'Event',
-                );
-
-                const slug =
-                  item.id && typeof item.id === 'string'
-                    ? String(item.id)
-                    : title
-                        .toLowerCase()
-                        .replace(/\s+/g, '-')
-                        .replace(/[^a-z0-9-]/g, '');
-
-                const imageSrc = String(
-                  item.image ?? item.heroImage ?? item.banner ?? '/assets/blogs/blog-1.webp',
-                );
-
-                const category = String(item.category ?? 'Events');
-
-                return (
-                  <Link key={slug} href={`/events/${slug}`}>
-                    <div
-                      className="project-card"
-                      ref={index === 0 ? customLeftRef : customRightRef}
-                    >
-                      <div className="project-image-wrap">
-                        <Image src={imageSrc} alt={title} fill className="project-image" />
-                      </div>
-
-                      <div className="project-overlay">
-                        <span className="project-category">{category}</span>
-
-                        <div className="project-content">
-                          <h3>{title}</h3>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })
-            )}
-          </div>
-        </div>
-      </section> */}
-
+      {/* Website CTA Section */}
       <section className="website-cta-section">
         <div className="website-cta-container">
           <span className="website-cta-label">Explore More</span>
 
           <h2>
-            Want to Explore the Complete <br /> <span>CIO Choice</span> Experience?
+            Want to Explore the Complete <br />
+            <span>CIO Choice</span> Experience?
           </h2>
 
           <p>
@@ -254,7 +146,7 @@ export default function CIOpowerlistPage() {
           </p>
 
           <a
-            href="https://mea.ciochoice.uatcoremedia.vebsigns.com/"
+            href="https://mea.cio-choice.com/"
             target="_blank"
             rel="noopener noreferrer"
             className="website-cta-btn"

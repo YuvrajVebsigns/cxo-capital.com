@@ -100,7 +100,7 @@ export default function TurnstileCaptcha({
             setStatus('error');
             setErrorMessage(
               errorCode === '110200'
-                ? 'This website is not authorized for CAPTCHA verification.'
+                ? `Hostname "${window.location.hostname}" is not authorized for this Turnstile site key. Add it to the allowed hostnames or configure a site key for this environment.`
                 : 'CAPTCHA verification failed. Please try again.',
             );
           },

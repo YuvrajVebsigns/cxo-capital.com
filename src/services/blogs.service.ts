@@ -15,9 +15,26 @@ export interface WebsiteBlogWebsite {
 }
 
 export interface WebsiteBlogAuthor {
-  email: string;
-  fullName: string;
-  id: string;
+  email?: string;
+  fullName?: string;
+  name?: string;
+  profileImage?: string;
+  company?: {
+    name?: string;
+    designation?: string;
+    website?: string;
+    industry?: string;
+  };
+  socialLinks?: {
+    linkedin?: string;
+    x?: string;
+    github?: string;
+    website?: string;
+    facebook?: string;
+    instagram?: string;
+    youtube?: string;
+  };
+  id?: string;
 }
 
 export interface WebsiteBlogItem {
@@ -29,6 +46,7 @@ export interface WebsiteBlogItem {
   featureImageId?: string | null;
   websites?: WebsiteBlogWebsite[];
   author?: WebsiteBlogAuthor;
+  authorName?: string;
   isActive?: boolean;
   tags?: string[];
   status?: string;
