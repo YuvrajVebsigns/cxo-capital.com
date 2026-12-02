@@ -99,7 +99,10 @@ function extractWebsiteId(response: WebsiteTokenResponse): string | null {
   );
 }
 
-export async function ensureWebsiteAuth(domain?: string): Promise<WebsiteAuth> {
+export async function ensureWebsiteAuth(
+  domain?: string,
+  options: { sameOrigin?: boolean } = {},
+): Promise<WebsiteAuth> {
   if (typeof window === 'undefined') {
     throw new Error('Website authentication is only available in the browser.');
   }
@@ -122,6 +125,7 @@ export async function ensureWebsiteAuth(domain?: string): Promise<WebsiteAuth> {
     {
       method: 'POST',
       requireAuth: false,
+      sameOrigin: options.sameOrigin,
       headers: {
         'Content-Type': 'application/json',
         'x-website-domain': resolvedDomain,

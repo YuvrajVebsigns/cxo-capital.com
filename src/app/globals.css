@@ -11241,7 +11241,7 @@ s .dialogues-badge-mark {
 
 .cxo-hub-hero {
   position: relative;
-  max-width: 900px;
+  max-width: 1250px;
   margin: 0 auto 80px;
   padding: 52px 40px;
   text-align: center;
@@ -11487,7 +11487,7 @@ s .dialogues-badge-mark {
 }
 
 .video-gallery-heading p {
-  max-width: 760px;
+  max-width: 800px;
   margin: 0 auto;
   font-size: 17px;
   line-height: 1.9;

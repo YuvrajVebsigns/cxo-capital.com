@@ -11,32 +11,32 @@
 import React from 'react';
 import { Eye, GraduationCap, Network, Presentation } from 'lucide-react';
 
-const benefits = [
-  {
-    icon: Presentation,
-    title: 'Exposure to Decision Makers',
-    description:
-      'Showcase your products and services to a targeted audience of CIOs, CTOs, CISOs, CDOs and ICT buyers actively seeking transformative solutions for their organizations.',
-  },
-  {
-    icon: Network,
-    title: 'Networking Opportunities',
-    description:
-      'Connect with potential clients, investors, industry influencers and strategic partners to expand your network and create valuable business opportunities.',
-  },
-  {
-    icon: Eye,
-    title: 'Enhanced Visibility',
-    description:
-      'Increase your market presence by being featured within our curated ICT ecosystem and gain access to a broad audience of enterprise technology leaders.',
-  },
-  {
-    icon: GraduationCap,
-    title: 'Educational Resources',
-    description:
-      'Access valuable research, industry insights and educational content to strengthen your business strategy and technological offerings.',
-  },
-];
+// const benefits = [
+//   {
+//     icon: Presentation,
+//     title: 'Exposure to Decision Makers',
+//     description:
+//       'Showcase your products and services to a targeted audience of CIOs, CTOs, CISOs, CDOs and ICT buyers actively seeking transformative solutions for their organizations.',
+//   },
+//   {
+//     icon: Network,
+//     title: 'Networking Opportunities',
+//     description:
+//       'Connect with potential clients, investors, industry influencers and strategic partners to expand your network and create valuable business opportunities.',
+//   },
+//   {
+//     icon: Eye,
+//     title: 'Enhanced Visibility',
+//     description:
+//       'Increase your market presence by being featured within our curated ICT ecosystem and gain access to a broad audience of enterprise technology leaders.',
+//   },
+//   {
+//     icon: GraduationCap,
+//     title: 'Educational Resources',
+//     description:
+//       'Access valuable research, industry insights and educational content to strengthen your business strategy and technological offerings.',
+//   },
+// ];
 
 const growthOpportunities = [
   {
@@ -77,9 +77,17 @@ export default function CxoHubPage() {
             platform to showcase their technologies to a receptive audience of CXO ICT buyers and
             enterprise decision-makers.
           </p>
+          <br />
+          <h1>Accelerate Growth Through the ICT Ecosystem</h1>
+
+          <p>
+            CXO Capital helps enterprises and B2B startups connect with decision-makers, gain market
+            visibility, build strategic partnerships and position their solutions in front of a
+            highly engaged ICT leadership community.
+          </p>
         </section>
 
-        <section className="cxo-hub-benefits">
+        {/* <section className="cxo-hub-benefits">
           {benefits.map((item, index) => {
             const Icon = item.icon;
 
@@ -98,9 +106,9 @@ export default function CxoHubPage() {
               </div>
             );
           })}
-        </section>
+        </section> */}
 
-        <section className="cxo-hub-hero" style={{ marginTop: '100px' }}>
+        {/* <section className="cxo-hub-hero" style={{ marginTop: '100px' }}>
           <h1>Accelerate Growth Through the ICT Ecosystem</h1>
 
           <p>
@@ -108,7 +116,7 @@ export default function CxoHubPage() {
             visibility, build strategic partnerships and position their solutions in front of a
             highly engaged ICT leadership community.
           </p>
-        </section>
+        </section> */}
 
         <section className="cxo-hub-benefits">
           {growthOpportunities.map((item, index) => {
@@ -116,7 +124,7 @@ export default function CxoHubPage() {
 
             return (
               <div className="cxo-hub-row" key={item.title}>
-                <div className="cxo-hub-number">{String(index + 5).padStart(2, '0')}</div>
+                <div className="cxo-hub-number">{String(index + 1).padStart(2, '0')}</div>
 
                 <div className="cxo-hub-icon">
                   <Icon size={30} />

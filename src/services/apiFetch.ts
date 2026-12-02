@@ -14,6 +14,7 @@ export class ApiError extends Error {
 
 interface FetchOptions extends RequestInit {
   requireAuth?: boolean;
+  sameOrigin?: boolean;
 }
 
 /**
@@ -21,12 +22,13 @@ interface FetchOptions extends RequestInit {
  * Handles headers, generic JSON parsing, and central error throwing.
  */
 export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}): Promise<T> {
-  const { requireAuth = true, headers, ...customConfig } = options;
+  const { requireAuth = true, sameOrigin = false, headers, ...customConfig } = options;
+  const isFormData = typeof FormData !== 'undefined' && customConfig.body instanceof FormData;
 
   const config: RequestInit = {
     ...customConfig,
     headers: {
-      'Content-Type': 'application/json',
+      ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
     },
   };
@@ -36,7 +38,11 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
     config.credentials = 'include';
   }
 
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = /^https?:\/\//i.test(endpoint)
+    ? endpoint
+    : sameOrigin
+      ? endpoint
+      : `${API_BASE_URL}${endpoint}`;
 
   // Conditional debug: capture request/response for CXO network endpoint to aid troubleshooting.
   const shouldDebugCxo =

@@ -78,25 +78,25 @@ const benefits = [
     icon: Presentation,
     title: 'Exposure to Decision Makers',
     description:
-      'Showcase your products and services to CXO ICT buyers actively seeking transformative solutions.',
+      'Showcase your products and services to a targeted audience of CIO IT buyers actively seeking transformative solutions for their organizations.',
   },
   {
     icon: Network,
     title: 'Networking Opportunities',
     description:
-      'Connect with potential clients, investors, and industry influencers to build valuable partnerships.',
+      'Connect with potential clients, investors, and industry influencers to expand your network and form valuable partnerships.',
   },
   {
     icon: Eye,
     title: 'Enhanced Visibility',
     description:
-      'Increase your enterprise visibility through our curated ecosystem and access a broad ICT audience.',
+      'Increase your enterprises visibility in the market by getting yourself featured in our curated ecosystem and gain access to a broad audience of ICT professionals.',
   },
   {
     icon: GraduationCap,
     title: 'Educational Resources',
     description:
-      'Access resources and educational content to strengthen your business strategy and offerings.',
+      'Access valuable resources and educational content to strengthen your business strategy and technological offerings.',
   },
 ];
 

@@ -66,6 +66,16 @@ export const API_ENDPOINTS = {
     CONTACTS: '/api/v1/website/contacts',
     SUBSCRIBES: '/api/v1/website/subscribes',
 
+    FORMS: {
+      BASE: '/api/website-forms',
+      BY_SLUG: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}`,
+      SEND_OTP: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}/send-otp`,
+      VERIFY_OTP: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}/verify-otp`,
+      PROGRESS: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}/progress`,
+      UPLOAD: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}/upload`,
+      SUBMIT: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}`,
+    },
+
     PAGES: {
       BASE: '/api/v1/website/pages',
       BY_SLUG: (slug: string) => `/api/v1/website/pages/${encodeURIComponent(slug)}`,

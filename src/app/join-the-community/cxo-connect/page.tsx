@@ -1,538 +1,14 @@
-// 'use client';
-
-// import React, { FormEvent, useState } from 'react';
-// import { submitCxoNetworkApplication } from '@/services/attendees.service';
-
-// const eligibleTitles = [
-//   'CIOs – Chief Information Officers',
-//   'CTOs – Chief Technology Officers',
-//   'CDOs – Chief Digital Officers',
-//   'CDOs – Chief Data Officers',
-//   'CISOs – Chief Information Security Officers',
-//   'ITDMs – Senior Most Information Technology Decision Makers',
-// ];
-
-// const initialFormData = {
-//   firstName: '',
-//   lastName: '',
-//   title: '',
-//   designation: '',
-//   officialEmail: '',
-//   telephone: '',
-//   mobile: '',
-//   linkedin: '',
-//   companyName: '',
-//   companyAddress: '',
-//   city: '',
-//   state: '',
-//   postalCode: '',
-//   country: '',
-//   companyCategory: '',
-//   businessVertical: '',
-// };
-
-// export default function CxoConnectPage() {
-//   const [formData, setFormData] = useState(initialFormData);
-
-//   const [submitting, setSubmitting] = useState(false);
-
-//   const [submitError, setSubmitError] =
-//     useState<string | null>(null);
-
-//   const [submitSuccess, setSubmitSuccess] =
-//     useState(false);
-
-//   function handleChange(
-//     field: keyof typeof initialFormData,
-//     value: string,
-//   ) {
-//     setFormData((previous) => ({
-//       ...previous,
-//       [field]: value,
-//     }));
-//   }
-
-//   async function handleSubmit(
-//     event: FormEvent<HTMLFormElement>,
-//   ) {
-//     event.preventDefault();
-
-//     if (submitting) {
-//       return;
-//     }
-
-//     setSubmitting(true);
-//     setSubmitError(null);
-//     setSubmitSuccess(false);
-
-//     try {
-//       console.log('========== FORM DATA ==========');
-//       console.log(
-//         JSON.stringify(formData, null, 2),
-//       );
-//       console.log('================================');
-
-//       const response =
-//         await submitCxoNetworkApplication({
-//           firstName: formData.firstName,
-//           lastName: formData.lastName,
-//           title: formData.title,
-//           designation: formData.designation,
-//           officialEmail: formData.officialEmail,
-//           telephone: formData.telephone,
-//           mobile: formData.mobile,
-//           linkedin: formData.linkedin,
-//           companyName: formData.companyName,
-//           companyAddress: formData.companyAddress,
-//           city: formData.city,
-//           state: formData.state,
-//           postalCode: formData.postalCode,
-//           country: formData.country,
-//           companyCategory:
-//             formData.companyCategory,
-//           businessVertical:
-//             formData.businessVertical,
-//         });
-
-//       console.log(
-//         'CXO NETWORK SUCCESS:',
-//         response,
-//       );
-
-//       setSubmitSuccess(true);
-
-//       setFormData(initialFormData);
-//     } catch (error: unknown) {
-//       console.error(
-//         'CXO NETWORK SUBMIT ERROR:',
-//         error,
-//       );
-
-//       setSubmitError(
-//         error instanceof Error
-//           ? error.message
-//           : 'Unable to submit your application. Please try again.',
-//       );
-//     } finally {
-//       setSubmitting(false);
-//     }
-//   }
-
-//   return (
-//     <main className="cxo-join-page">
-//       {/* =====================================================
-//           HERO
-//       ===================================================== */}
-
-//       <section className="cxo-join-hero">
-//         <div className="cxo-join-container">
-//           <p className="cxo-join-breadcrumb">
-//             Join Us
-//           </p>
-
-//           <h1>CXO Connect</h1>
-//         </div>
-//       </section>
-
-//       {/* =====================================================
-//           CONTENT
-//       ===================================================== */}
-
-//       <section className="cxo-join-section">
-//         <div className="cxo-join-container cxo-join-grid">
-//           {/* =================================================
-//               LEFT CONTENT
-//           ================================================= */}
-
-//           <div className="cxo-join-content">
-//             <span className="cxo-join-label">
-//               CXO Hub Network
-//             </span>
-
-//             <h2>Dear CXO,</h2>
-
-//             <p>
-//               We invite <strong>YOU</strong> to join our
-//               network. I look forward to forging a
-//               mutually beneficial and collaborative
-//               partnership.
-//             </p>
-
-//             <p>
-//               Thank you for entrusting us with the
-//               opportunity to contribute to your success.
-//               Together, we will shape a future where
-//               technology empowers and connects us all.
-//             </p>
-
-//             <div className="cxo-join-signature">
-//               <p>Regards,</p>
-//               <h3>Anoop Mathur</h3>
-//             </div>
-
-//             <div className="cxo-eligible-box">
-//               <h3>
-//                 CXO Titles Eligible to Join the Network:
-//               </h3>
-
-//               <ul>
-//                 {eligibleTitles.map((title) => (
-//                   <li key={title}>{title}</li>
-//                 ))}
-//               </ul>
-//             </div>
-//           </div>
-
-//           {/* =================================================
-//               FORM
-//           ================================================= */}
-
-//           <form
-//             className="cxo-join-form"
-//             onSubmit={handleSubmit}
-//           >
-//             <h2>Join the Network</h2>
-
-//             {submitSuccess && (
-//               <div className="success-popup" role="alert">
-//                 <div className="success-popup-icon">✓</div>
-
-//                 <div className="success-popup-content">
-//                   <strong>Success!</strong>
-//                   <p>Your application has been submitted successfully.</p>
-//                 </div>
-
-//                 <button
-//                   type="button"
-//                   className="success-popup-close"
-//                   onClick={() => setSubmitSuccess(false)}
-//                   aria-label="Close success message"
-//                 >
-//                   ×
-//                 </button>
-//               </div>
-//             )}
-
-//             {submitError && (
-//               <p className="form-error">
-//                 {submitError}
-//               </p>
-//             )}
-
-//             {/* First Name / Last Name */}
-
-//             <div className="cxo-form-row">
-//               <input
-//                 type="text"
-//                 placeholder="First Name"
-//                 required
-//                 value={formData.firstName}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'firstName',
-//                     event.target.value.replace(
-//                       /[^A-Za-z\s]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-
-//               <input
-//                 type="text"
-//                 placeholder="Last Name"
-//                 required
-//                 value={formData.lastName}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'lastName',
-//                     event.target.value.replace(
-//                       /[^A-Za-z\s]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-//             </div>
-
-//             {/* Title / Designation */}
-
-//             <div className="cxo-form-row">
-//               <input
-//                 type="text"
-//                 placeholder="Title"
-//                 required
-//                 value={formData.title}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'title',
-//                     event.target.value.replace(
-//                       /[^A-Za-z\s.]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-
-//               <input
-//                 type="text"
-//                 placeholder="Current Designation"
-//                 required
-//                 value={formData.designation}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'designation',
-//                     event.target.value,
-//                   )
-//                 }
-//               />
-//             </div>
-
-//             {/* Email / Telephone */}
-
-//             <div className="cxo-form-row">
-//               <input
-//                 type="email"
-//                 placeholder="Email (Official)"
-//                 required
-//                 value={formData.officialEmail}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'officialEmail',
-//                     event.target.value,
-//                   )
-//                 }
-//               />
-
-//               <input
-//                 type="tel"
-//                 placeholder="Telephone No"
-//                 required
-//                 maxLength={15}
-//                 value={formData.telephone}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'telephone',
-//                     event.target.value.replace(
-//                       /[^0-9+]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-//             </div>
-
-//             {/* Mobile / LinkedIn */}
-
-//             <div className="cxo-form-row">
-//               <input
-//                 type="tel"
-//                 placeholder="CIO Mobile Phone"
-//                 required
-//                 maxLength={15}
-//                 value={formData.mobile}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'mobile',
-//                     event.target.value.replace(
-//                       /[^0-9+]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-
-//               <input
-//                 type="url"
-//                 placeholder="LinkedIn Link"
-//                 required
-//                 value={formData.linkedin}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'linkedin',
-//                     event.target.value,
-//                   )
-//                 }
-//               />
-//             </div>
-
-//             {/* Company Name / Address */}
-
-//             <div className="cxo-form-row">
-//               <input
-//                 type="text"
-//                 placeholder="Company Name"
-//                 required
-//                 value={formData.companyName}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'companyName',
-//                     event.target.value,
-//                   )
-//                 }
-//               />
-
-//               <textarea
-//                 className="company-address-field"
-//                 placeholder="Company Address"
-//                 rows={1}
-//                 required
-//                 value={formData.companyAddress}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'companyAddress',
-//                     event.target.value,
-//                   )
-//                 }
-//               />
-//             </div>
-
-//             {/* City / State */}
-
-//             <div className="cxo-form-row">
-//               <input
-//                 type="text"
-//                 placeholder="City"
-//                 required
-//                 value={formData.city}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'city',
-//                     event.target.value.replace(
-//                       /[^A-Za-z\s]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-
-//               <input
-//                 type="text"
-//                 placeholder="State"
-//                 required
-//                 value={formData.state}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'state',
-//                     event.target.value.replace(
-//                       /[^A-Za-z\s]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-//             </div>
-
-//             {/* Postal / Country */}
-
-//             <div className="cxo-form-row">
-//               <input
-//                 type="text"
-//                 placeholder="Postal Code / ZIP"
-//                 required
-//                 maxLength={10}
-//                 value={formData.postalCode}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'postalCode',
-//                     event.target.value.replace(
-//                       /[^0-9]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-
-//               <input
-//                 type="text"
-//                 placeholder="Country"
-//                 required
-//                 value={formData.country}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'country',
-//                     event.target.value.replace(
-//                       /[^A-Za-z\s]/g,
-//                       '',
-//                     ),
-//                   )
-//                 }
-//               />
-//             </div>
-
-//             {/* Category / Business Vertical */}
-
-//             <div className="cxo-form-row">
-//               <select
-//                 required
-//                 value={formData.companyCategory}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'companyCategory',
-//                     event.target.value,
-//                   )
-//                 }
-//               >
-//                 <option value="">
-//                   Company Category
-//                 </option>
-
-//                 <option value="Enterprise">
-//                   Enterprise
-//                 </option>
-
-//                 <option value="Startup">
-//                   Startup
-//                 </option>
-
-//                 <option value="Government">
-//                   Government
-//                 </option>
-
-//                 <option value="Education">
-//                   Education
-//                 </option>
-
-//                 <option value="Other">
-//                   Other
-//                 </option>
-//               </select>
-
-//               <input
-//                 type="text"
-//                 placeholder="Business Vertical"
-//                 required
-//                 value={formData.businessVertical}
-//                 onChange={(event) =>
-//                   handleChange(
-//                     'businessVertical',
-//                     event.target.value,
-//                   )
-//                 }
-//               />
-//             </div>
-
-//             {/* Submit */}
-
-//             <button
-//               type="submit"
-//               disabled={submitting}
-//             >
-//               {submitting
-//                 ? 'Submitting...'
-//                 : 'Submit'}
-//             </button>
-//           </form>
-//         </div>
-//       </section>
-//     </main>
-//   );
-// }
-
 'use client';
 
 import React, { FormEvent, useEffect, useState } from 'react';
-import { submitCxoNetworkApplication } from '@/services/attendees.service';
+import TurnstileCaptcha from '@/components/TurnstileCaptcha';
+import {
+  websiteFormsService,
+  type FormQuestionPublic,
+  type PublicCustomForm,
+} from '@/services/forms.service';
+
+const FORM_SLUG = 'join-the-network';
 
 const eligibleTitles = [
   'CIOs – Chief Information Officers',
@@ -543,97 +19,365 @@ const eligibleTitles = [
   'ITDMs – Senior Most Information Technology Decision Makers',
 ];
 
-const initialFormData = {
-  firstName: '',
-  lastName: '',
-  title: '',
-  designation: '',
-  officialEmail: '',
-  telephone: '',
-  mobile: '',
-  linkedin: '',
-  companyName: '',
-  companyAddress: '',
-  city: '',
-  state: '',
-  postalCode: '',
-  country: '',
-  companyCategory: '',
-  businessVertical: '',
-};
+type Answers = Record<string, unknown>;
 
 export default function CxoConnectPage() {
-  const [formData, setFormData] = useState(initialFormData);
-
+  const [form, setForm] = useState<PublicCustomForm | null>(null);
+  const [answers, setAnswers] = useState<Answers>({});
+  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-
   const [submitError, setSubmitError] = useState<string | null>(null);
-
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
-  // Automatically hide success popup after 3 seconds
   useEffect(() => {
-    if (!submitSuccess) {
-      return;
+    let active = true;
+
+    async function loadForm() {
+      try {
+        setLoading(true);
+        setSubmitError(null);
+
+        const response = await websiteFormsService.getFormBySlug(FORM_SLUG);
+
+        if (!active) return;
+
+        setForm(response);
+
+        const initialAnswers: Answers = {};
+
+        response.questions.forEach((question) => {
+          initialAnswers[question.key] = question.type === 'checkbox' ? false : '';
+        });
+
+        setAnswers(initialAnswers);
+      } catch (error: unknown) {
+        if (!active) return;
+
+        setSubmitError(
+          error instanceof Error ? error.message : 'Unable to load the form. Please try again.',
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
     }
 
-    const timer = setTimeout(() => {
-      setSubmitSuccess(false);
-    }, 3000);
+    void loadForm();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!submitSuccess) return;
+
+    const timer = setTimeout(() => setSubmitSuccess(false), 3000);
 
     return () => clearTimeout(timer);
   }, [submitSuccess]);
 
-  function handleChange(field: keyof typeof initialFormData, value: string) {
-    setFormData((previous) => ({
+  function handleChange(key: string, value: unknown) {
+    setAnswers((previous) => ({
       ...previous,
-      [field]: value,
+      [key]: value,
     }));
+
+    setSubmitError(null);
+  }
+
+  function validateAnswers(): string | null {
+    if (!form) return 'Form configuration is unavailable.';
+
+    for (const question of form.questions) {
+      const value = answers[question.key];
+      const validation = question.validation;
+
+      const empty =
+        value === undefined ||
+        value === null ||
+        (typeof value === 'string' && !value.trim()) ||
+        (Array.isArray(value) && value.length === 0);
+
+      if (validation?.required && empty) {
+        return `${question.label} is required.`;
+      }
+
+      if (empty) continue;
+
+      if (typeof value === 'string') {
+        if (validation?.minLength !== undefined && value.length < validation.minLength) {
+          return `${question.label} must contain at least ${validation.minLength} characters.`;
+        }
+
+        if (validation?.maxLength !== undefined && value.length > validation.maxLength) {
+          return `${question.label} must not exceed ${validation.maxLength} characters.`;
+        }
+
+        if (validation?.pattern) {
+          try {
+            if (!new RegExp(validation.pattern).test(value)) {
+              return validation.customErrorMessage || `Please enter a valid ${question.label}.`;
+            }
+          } catch {
+            // Ignore an invalid pattern from the backend.
+          }
+        }
+
+        if (question.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          return `Please enter a valid email address for ${question.label}.`;
+        }
+
+        if (question.type === 'url' && !/^https?:\/\/.+/i.test(value)) {
+          return `Please enter a valid URL for ${question.label}.`;
+        }
+      }
+
+      if (question.type === 'number' && typeof value === 'number') {
+        if (validation?.min !== undefined && value < validation.min) {
+          return `${question.label} must be at least ${validation.min}.`;
+        }
+
+        if (validation?.max !== undefined && value > validation.max) {
+          return `${question.label} must not exceed ${validation.max}.`;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function renderQuestion(question: FormQuestionPublic) {
+    const value = answers[question.key];
+    const required = question.validation?.required ?? false;
+
+    const commonProps = {
+      id: question.key,
+      name: question.key,
+      required,
+      placeholder: question.placeholder || `Enter ${question.label}`,
+      value: typeof value === 'string' ? value : '',
+      onChange: (
+        event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+      ) => handleChange(question.key, event.target.value),
+      minLength: question.validation?.minLength,
+      maxLength: question.validation?.maxLength,
+    };
+
+    switch (question.type) {
+      case 'long_text':
+      case 'paragraph':
+      case 'textarea':
+        return <textarea {...commonProps} rows={4} />;
+
+      case 'dropdown':
+      case 'select':
+      case 'single_select':
+        return (
+          <select
+            id={question.key}
+            name={question.key}
+            required={required}
+            value={typeof value === 'string' ? value : ''}
+            onChange={(event) => handleChange(question.key, event.target.value)}
+          >
+            <option value="">{question.placeholder || `Select ${question.label}`}</option>
+
+            {(question.options || []).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        );
+
+      case 'radio':
+      case 'multiple_choice':
+        return (
+          <div className="cxo-dynamic-options">
+            {(question.options || []).map((option) => (
+              <label key={option.value} className="cxo-dynamic-option">
+                <input
+                  type="radio"
+                  name={question.key}
+                  value={option.value}
+                  required={required}
+                  checked={value === option.value}
+                  onChange={() => handleChange(question.key, option.value)}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        );
+
+      case 'checkbox':
+        if (question.options?.length) {
+          const selectedValues = Array.isArray(value) ? value : [];
+
+          return (
+            <div className="cxo-dynamic-options">
+              {question.options.map((option) => (
+                <label key={option.value} className="cxo-dynamic-option">
+                  <input
+                    type="checkbox"
+                    checked={selectedValues.includes(option.value)}
+                    onChange={(event) => {
+                      const nextValues = event.target.checked
+                        ? [...selectedValues, option.value]
+                        : selectedValues.filter((item) => item !== option.value);
+
+                      handleChange(question.key, nextValues);
+                    }}
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
+          );
+        }
+
+        return (
+          <label className="cxo-dynamic-option">
+            <input
+              type="checkbox"
+              checked={value === true}
+              onChange={(event) => handleChange(question.key, event.target.checked)}
+            />
+            <span>{question.placeholder || question.label}</span>
+          </label>
+        );
+
+      case 'rating':
+        return (
+          <select
+            id={question.key}
+            required={required}
+            value={String(value ?? '')}
+            onChange={(event) => handleChange(question.key, Number(event.target.value))}
+          >
+            <option value="">Select rating</option>
+            {[1, 2, 3, 4, 5].map((rating) => (
+              <option key={rating} value={rating}>
+                {rating}
+              </option>
+            ))}
+          </select>
+        );
+
+      case 'file':
+      case 'file_upload':
+      case 'image_upload':
+      case 'attachment':
+      case 'upload':
+        return (
+          <input
+            id={question.key}
+            type="file"
+            required={required}
+            accept={question.validation?.acceptedFileTypes?.join(',')}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+
+              const maxSize = (question.validation?.maxFileSizeMb ?? 10) * 1024 * 1024;
+
+              if (file.size > maxSize) {
+                setSubmitError(
+                  `${question.label} must be smaller than ${
+                    question.validation?.maxFileSizeMb ?? 10
+                  } MB.`,
+                );
+                event.target.value = '';
+                return;
+              }
+
+              void (async () => {
+                try {
+                  const uploaded = await websiteFormsService.uploadFile(
+                    FORM_SLUG,
+                    question.key,
+                    file,
+                  );
+
+                  handleChange(question.key, uploaded);
+                } catch (error: unknown) {
+                  setSubmitError(
+                    error instanceof Error ? error.message : `Unable to upload ${question.label}.`,
+                  );
+                }
+              })();
+            }}
+          />
+        );
+
+      default: {
+        const inputType =
+          question.type === 'email'
+            ? 'email'
+            : question.type === 'number'
+              ? 'number'
+              : question.type === 'phone' || question.type === 'tel'
+                ? 'tel'
+                : question.type === 'date'
+                  ? 'date'
+                  : question.type === 'url'
+                    ? 'url'
+                    : 'text';
+
+        return (
+          <input
+            {...commonProps}
+            type={inputType}
+            min={question.validation?.min}
+            max={question.validation?.max}
+          />
+        );
+      }
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submitting) {
-      return;
-    }
+    if (!form || submitting) return;
 
-    setSubmitting(true);
     setSubmitError(null);
     setSubmitSuccess(false);
 
-    try {
-      // console.log('========== FORM DATA ==========');
-      // console.log(JSON.stringify(formData, null, 2));
-      // console.log('================================');
+    const validationError = validateAnswers();
 
-      await submitCxoNetworkApplication({
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        title: formData.title,
-        designation: formData.designation,
-        officialEmail: formData.officialEmail,
-        telephone: formData.telephone,
-        mobile: formData.mobile,
-        linkedin: formData.linkedin,
-        companyName: formData.companyName,
-        companyAddress: formData.companyAddress,
-        city: formData.city,
-        state: formData.state,
-        postalCode: formData.postalCode,
-        country: formData.country,
-        companyCategory: formData.companyCategory,
-        businessVertical: formData.businessVertical,
+    if (validationError) {
+      setSubmitError(validationError);
+      return;
+    }
+
+    if (form.settings.captchaEnabled && !captchaToken) {
+      setSubmitError('Please complete CAPTCHA verification before submitting.');
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+
+      await websiteFormsService.submitForm(FORM_SLUG, {
+        answers,
+        ...(captchaToken ? { captchaToken } : {}),
       });
 
-      // Show success popup
       setSubmitSuccess(true);
+      setCaptchaToken('');
+      setCaptchaResetKey((key) => key + 1);
 
-      // Reset form
-      setFormData(initialFormData);
+      const resetAnswers: Answers = {};
+
+      form.questions.forEach((question) => {
+        resetAnswers[question.key] = question.type === 'checkbox' ? false : '';
+      });
+
+      setAnswers(resetAnswers);
     } catch (error: unknown) {
-      // console.error('CXO NETWORK SUBMIT ERROR:', error);
-
       setSubmitError(
         error instanceof Error
           ? error.message
@@ -644,29 +388,44 @@ export default function CxoConnectPage() {
     }
   }
 
+  const modules = [...(form?.modules || [])].sort((a, b) => a.order - b.order);
+
+  const sortedQuestions = [...(form?.questions || [])].sort((a, b) => a.order - b.order);
+
+  function renderField(question: FormQuestionPublic) {
+    return (
+      <div
+        className={`cxo-dynamic-field ${question.width === 'full' ? 'full-width' : ''}`}
+        key={question.key}
+      >
+        <label htmlFor={question.key}>
+          {question.label}
+          {question.validation?.required && <span className="required-star"> *</span>}
+        </label>
+
+        {question.description && <small>{question.description}</small>}
+
+        {renderQuestion(question)}
+      </div>
+    );
+  }
+
   return (
     <main className="cxo-join-page">
-      {/* =====================================================
-          HERO
-      ===================================================== */}
+      {/* HERO - unchanged */}
 
       <section className="cxo-join-hero">
         <div className="cxo-join-container">
           <p className="cxo-join-breadcrumb">Join Us</p>
-
           <h1>CXO Connect</h1>
         </div>
       </section>
 
-      {/* =====================================================
-          CONTENT
-      ===================================================== */}
+      {/* CONTENT */}
 
       <section className="cxo-join-section">
         <div className="cxo-join-container cxo-join-grid">
-          {/* =================================================
-              LEFT CONTENT
-          ================================================= */}
+          {/* LEFT CONTENT - KEEPING YOUR ORIGINAL CONTENT */}
 
           <div className="cxo-join-content">
             <span className="cxo-join-label">CXO Hub Network</span>
@@ -699,22 +458,21 @@ export default function CxoConnectPage() {
             </div>
           </div>
 
-          {/* =================================================
-              FORM
-          ================================================= */}
+          {/* RIGHT FORM - DYNAMIC API INTEGRATION */}
 
           <form className="cxo-join-form" onSubmit={handleSubmit}>
-            <h2>Join the Network</h2>
+            <h2>{form?.name || 'Join the Network'}</h2>
 
-            {/* SUCCESS POPUP */}
             {submitSuccess && (
               <div className="success-popup" role="alert">
                 <div className="success-popup-icon">✓</div>
 
                 <div className="success-popup-content">
                   <strong>Success!</strong>
-
-                  <p>Your application has been submitted successfully.</p>
+                  <p>
+                    {form?.settings.successMessage ||
+                      'Your application has been submitted successfully.'}
+                  </p>
                 </div>
 
                 <button
@@ -728,206 +486,60 @@ export default function CxoConnectPage() {
               </div>
             )}
 
-            {/* ERROR MESSAGE */}
-            {submitError && <p className="form-error">{submitError}</p>}
+            {submitError && (
+              <p className="form-error" role="alert">
+                {submitError}
+              </p>
+            )}
 
-            {/* First Name / Last Name */}
+            {loading ? (
+              <div className="cxo-dynamic-loading">
+                <span />
+              </div>
+            ) : !form ? (
+              <p className="form-error">Unable to load the form. Please refresh the page.</p>
+            ) : (
+              <>
+                {form.description && <p>{form.description}</p>}
 
-            <div className="cxo-form-row">
-              <input
-                type="text"
-                placeholder="First Name"
-                required
-                value={formData.firstName}
-                onChange={(event) =>
-                  handleChange('firstName', event.target.value.replace(/[^A-Za-z\s]/g, ''))
-                }
-              />
+                {modules.length > 0 ? (
+                  modules.map((module) => {
+                    const moduleQuestions = sortedQuestions.filter(
+                      (question) => question.moduleKey === module.key,
+                    );
 
-              <input
-                type="text"
-                placeholder="Last Name"
-                required
-                value={formData.lastName}
-                onChange={(event) =>
-                  handleChange('lastName', event.target.value.replace(/[^A-Za-z\s]/g, ''))
-                }
-              />
-            </div>
+                    if (!moduleQuestions.length) return null;
 
-            {/* Title / Designation */}
+                    return (
+                      <div className="cxo-dynamic-module" key={module.key}>
+                        <h3>{module.title}</h3>
 
-            <div className="cxo-form-row">
-              <input
-                type="text"
-                placeholder="Title"
-                required
-                value={formData.title}
-                onChange={(event) =>
-                  handleChange('title', event.target.value.replace(/[^A-Za-z\s.]/g, ''))
-                }
-              />
+                        {module.description && <p>{module.description}</p>}
 
-              <input
-                type="text"
-                placeholder="Current Designation"
-                required
-                value={formData.designation}
-                onChange={(event) => handleChange('designation', event.target.value)}
-              />
-            </div>
+                        <div className="cxo-dynamic-fields">{moduleQuestions.map(renderField)}</div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="cxo-dynamic-fields">{sortedQuestions.map(renderField)}</div>
+                )}
 
-            {/* Email / Telephone */}
+                {form.settings.captchaEnabled && (
+                  <TurnstileCaptcha
+                    key={captchaResetKey}
+                    onTokenChange={setCaptchaToken}
+                    disabled={submitting}
+                  />
+                )}
 
-            <div className="cxo-form-row">
-              <input
-                type="email"
-                placeholder="Email (Official)"
-                required
-                value={formData.officialEmail}
-                onChange={(event) => handleChange('officialEmail', event.target.value)}
-              />
-
-              <input
-                type="tel"
-                placeholder="Telephone No"
-                required
-                maxLength={15}
-                value={formData.telephone}
-                onChange={(event) =>
-                  handleChange('telephone', event.target.value.replace(/[^0-9+]/g, ''))
-                }
-              />
-            </div>
-
-            {/* Mobile / LinkedIn */}
-
-            <div className="cxo-form-row">
-              <input
-                type="tel"
-                placeholder="CIO Mobile Phone"
-                required
-                maxLength={15}
-                value={formData.mobile}
-                onChange={(event) =>
-                  handleChange('mobile', event.target.value.replace(/[^0-9+]/g, ''))
-                }
-              />
-
-              <input
-                type="url"
-                placeholder="LinkedIn Link"
-                required
-                value={formData.linkedin}
-                onChange={(event) => handleChange('linkedin', event.target.value)}
-              />
-            </div>
-
-            {/* Company Name / Address */}
-
-            <div className="cxo-form-row">
-              <input
-                type="text"
-                placeholder="Company Name"
-                required
-                value={formData.companyName}
-                onChange={(event) => handleChange('companyName', event.target.value)}
-              />
-
-              <textarea
-                className="company-address-field"
-                placeholder="Company Address"
-                rows={1}
-                required
-                value={formData.companyAddress}
-                onChange={(event) => handleChange('companyAddress', event.target.value)}
-              />
-            </div>
-
-            {/* City / State */}
-
-            <div className="cxo-form-row">
-              <input
-                type="text"
-                placeholder="City"
-                required
-                value={formData.city}
-                onChange={(event) =>
-                  handleChange('city', event.target.value.replace(/[^A-Za-z\s]/g, ''))
-                }
-              />
-
-              <input
-                type="text"
-                placeholder="State"
-                required
-                value={formData.state}
-                onChange={(event) =>
-                  handleChange('state', event.target.value.replace(/[^A-Za-z\s]/g, ''))
-                }
-              />
-            </div>
-
-            {/* Postal / Country */}
-
-            <div className="cxo-form-row">
-              <input
-                type="text"
-                placeholder="Postal Code / ZIP"
-                required
-                maxLength={10}
-                value={formData.postalCode}
-                onChange={(event) =>
-                  handleChange('postalCode', event.target.value.replace(/[^0-9]/g, ''))
-                }
-              />
-
-              <input
-                type="text"
-                placeholder="Country"
-                required
-                value={formData.country}
-                onChange={(event) =>
-                  handleChange('country', event.target.value.replace(/[^A-Za-z\s]/g, ''))
-                }
-              />
-            </div>
-
-            {/* Category / Business Vertical */}
-
-            <div className="cxo-form-row">
-              <select
-                required
-                value={formData.companyCategory}
-                onChange={(event) => handleChange('companyCategory', event.target.value)}
-              >
-                <option value="">Company Category</option>
-
-                <option value="Enterprise">Enterprise</option>
-
-                <option value="Startup">Startup</option>
-
-                <option value="Government">Government</option>
-
-                <option value="Education">Education</option>
-
-                <option value="Other">Other</option>
-              </select>
-
-              <input
-                type="text"
-                placeholder="Business Vertical"
-                required
-                value={formData.businessVertical}
-                onChange={(event) => handleChange('businessVertical', event.target.value)}
-              />
-            </div>
-
-            {/* Submit */}
-
-            <button type="submit" disabled={submitting}>
-              {submitting ? 'Submitting...' : 'Submit'}
-            </button>
+                <button
+                  type="submit"
+                  disabled={submitting || (form.settings.captchaEnabled === true && !captchaToken)}
+                >
+                  {submitting ? 'Submitting...' : form.settings.submitButtonText || 'Submit'}
+                </button>
+              </>
+            )}
           </form>
         </div>
       </section>
