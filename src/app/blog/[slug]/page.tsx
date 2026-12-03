@@ -1092,6 +1092,7 @@ export default function BlogDetailsPage() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isAuthorDrawerOpen, setIsAuthorDrawerOpen] = useState(false);
+  const [isCommentsPanelOpen, setIsCommentsPanelOpen] = useState(false);
   const [authorInsights, setAuthorInsights] = useState<WebsiteBlogItem[]>([]);
   const [isLoadingAuthorInsights, setIsLoadingAuthorInsights] = useState(false);
   const [authorInsightsError, setAuthorInsightsError] = useState<string | null>(null);
@@ -1133,6 +1134,22 @@ export default function BlogDetailsPage() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isAuthorDrawerOpen]);
+
+  useEffect(() => {
+    if (!isCommentsPanelOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsCommentsPanelOpen(false);
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isCommentsPanelOpen]);
 
   useEffect(() => {
     let isMounted = true;
@@ -1241,6 +1258,7 @@ export default function BlogDetailsPage() {
   async function openAuthorDrawer() {
     if (!blog) return;
 
+    setIsCommentsPanelOpen(false);
     setIsAuthorDrawerOpen(true);
 
     if (authorInsightsLoadedRef.current || authorInsightsRequestRef.current) {
@@ -1497,17 +1515,51 @@ export default function BlogDetailsPage() {
             </AnimatedBlock>
           </AnimatedBlock>
 
-          <aside className="blog-comments-side-card">
-            <h3 style={{ margin: '0 0 16px' }}>Comments</h3>
-
-            {blog.id ? (
-              <BlogCommentsPanel blogId={String(blog.id)} />
-            ) : (
-              <p>No comments available.</p>
-            )}
-          </aside>
+          <button
+            type="button"
+            className="blog-comments-trigger"
+            onClick={() => {
+              setIsAuthorDrawerOpen(false);
+              setIsCommentsPanelOpen(true);
+            }}
+            aria-label="Open blog comments"
+            aria-haspopup="dialog"
+            aria-controls="blog-comments-dialog"
+            aria-expanded={isCommentsPanelOpen}
+          >
+            <Image
+              src="/assets/hero/blog-comments-button.webp"
+              alt=""
+              width={48}
+              height={48}
+              priority
+            />
+          </button>
         </div>
       </article>
+
+      {isCommentsPanelOpen && (
+        <aside
+          id="blog-comments-dialog"
+          className="blog-comments-dialog"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="blog-comments-title"
+        >
+          <header className="blog-comments-dialog-header">
+            <h2 id="blog-comments-title">Comments</h2>
+            <button
+              type="button"
+              className="author-profile-close"
+              onClick={() => setIsCommentsPanelOpen(false)}
+              aria-label="Close comments"
+            >
+              <X size={18} />
+            </button>
+          </header>
+          {blog.id ? <BlogCommentsPanel blogId={String(blog.id)} /> : <p>No comments available.</p>}
+        </aside>
+      )}
 
       {isAuthorDrawerOpen && (
         <>
