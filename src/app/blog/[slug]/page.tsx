@@ -813,15 +813,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowUpLeft, ArrowUpRight, CalendarDays, X } from 'lucide-react';
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaLink,
-  FaLinkedinIn,
-  FaWhatsapp,
-  FaXTwitter,
-} from 'react-icons/fa6';
+import { ArrowRight, ArrowUpLeft, ArrowUpRight, CalendarDays, X } from 'lucide-react';
+import { FaFacebookF, FaInstagram, FaLink, FaWhatsapp, FaXTwitter } from 'react-icons/fa6';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import useScrollAnimation from '../../../hooks/useScrollAnimation';
@@ -833,6 +826,7 @@ import {
   type WebsiteBlogDetailItem,
   type WebsiteBlogItem,
 } from '@/services/blogs.service';
+import { getWebsiteBlogAuthorName, slugifyAuthorName } from '@/lib/blog-author';
 
 const DEFAULT_BLOG_IMAGE = '/assets/blogs/blog-1.webp';
 
@@ -897,12 +891,8 @@ function getBlogImage(blog?: WebsiteBlogDetailItem | null): string {
   return DEFAULT_BLOG_IMAGE;
 }
 
-function getBlogCategory(blog?: WebsiteBlogDetailItem | null): string {
-  return blog?.websites?.[0]?.name || blog?.tags?.[0] || 'Blog';
-}
-
 function getBlogAuthor(blog?: WebsiteBlogDetailItem | null): string {
-  return blog?.author?.name || blog?.author?.fullName || blog?.authorName || '';
+  return getWebsiteBlogAuthorName(blog);
 }
 
 function getBlogContentBlocks(blog?: WebsiteBlogDetailItem | null): WebsiteBlogContentBlock[] {
@@ -1091,7 +1081,8 @@ export default function BlogDetailsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [isAuthorDrawerOpen, setIsAuthorDrawerOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isAuthorCardOpen, setIsAuthorCardOpen] = useState(false);
   const [isCommentsPanelOpen, setIsCommentsPanelOpen] = useState(false);
   const [authorInsights, setAuthorInsights] = useState<WebsiteBlogItem[]>([]);
   const [isLoadingAuthorInsights, setIsLoadingAuthorInsights] = useState(false);
@@ -1100,10 +1091,14 @@ export default function BlogDetailsPage() {
   const authorInsightsRequestRef = useRef(false);
   const authorInsightsLoadedRef = useRef(false);
   const authorInsightsRequestIdRef = useRef(0);
+  const authorCardRef = useRef<HTMLElement | null>(null);
+  const authorTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const commentsCardRef = useRef<HTMLElement | null>(null);
+  const commentsTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     authorInsightsRequestIdRef.current += 1;
-    setIsAuthorDrawerOpen(false);
+    setIsAuthorCardOpen(false);
     setAuthorInsights([]);
     setAuthorInsightsError(null);
     setIsLoadingAuthorInsights(false);
@@ -1116,24 +1111,20 @@ export default function BlogDetailsPage() {
   }, [slug]);
 
   useEffect(() => {
-    if (!isAuthorDrawerOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!isAuthorCardOpen) return;
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setIsAuthorDrawerOpen(false);
+        setIsAuthorCardOpen(false);
       }
     }
 
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isAuthorDrawerOpen]);
+  }, [isAuthorCardOpen]);
 
   useEffect(() => {
     if (!isCommentsPanelOpen) return;
@@ -1150,6 +1141,33 @@ export default function BlogDetailsPage() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isCommentsPanelOpen]);
+
+  useEffect(() => {
+    if (!isAuthorCardOpen && !isCommentsPanelOpen) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target;
+
+      if (!(target instanceof Node)) return;
+
+      const clickedInsideCard =
+        authorCardRef.current?.contains(target) ||
+        commentsCardRef.current?.contains(target) ||
+        authorTriggerRef.current?.contains(target) ||
+        commentsTriggerRef.current?.contains(target);
+
+      if (clickedInsideCard) return;
+
+      setIsAuthorCardOpen(false);
+      setIsCommentsPanelOpen(false);
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown, true);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+    };
+  }, [isAuthorCardOpen, isCommentsPanelOpen]);
 
   useEffect(() => {
     let isMounted = true;
@@ -1197,14 +1215,13 @@ export default function BlogDetailsPage() {
   if (isLoading) {
     return (
       <main className="blog-detail-page">
-        <p
-          style={{
-            padding: '80px 20px',
-            textAlign: 'center',
-          }}
+        <div
+          className="blogpage-loading blog-detail-loading"
+          role="status"
+          aria-label="Loading blog"
         >
-          Loading blog...
-        </p>
+          <span className="blogpage-loader" aria-hidden="true" />
+        </div>
       </main>
     );
   }
@@ -1233,19 +1250,12 @@ export default function BlogDetailsPage() {
   }
 
   const displayTitle = blog.title || 'Blog';
-  const displayCategory = getBlogCategory(blog);
   const displayAuthor = getBlogAuthor(blog);
+  const authorSlug = slugifyAuthorName(displayAuthor);
   const displayDate = formatPublishedDate(blog.publishedAt);
   const displayImage = getBlogImage(blog);
   const contentBlocks = getBlogContentBlocks(blog);
   const authorCompany = blog.author?.company;
-
-  const authorAffiliation = [
-    authorCompany?.designation,
-    authorCompany?.name ? `at ${authorCompany.name}` : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
 
   const authorProfileImage = getValidImageUrl(blog.author?.profileImage);
   const linkedinUrl = blog.author?.socialLinks?.linkedin;
@@ -1254,12 +1264,11 @@ export default function BlogDetailsPage() {
 
   const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/blog/${slug}` : '';
 
-  /* Open author drawer and load related articles */
-  async function openAuthorDrawer() {
+  async function openAuthorCard() {
     if (!blog) return;
 
     setIsCommentsPanelOpen(false);
-    setIsAuthorDrawerOpen(true);
+    setIsAuthorCardOpen(true);
 
     if (authorInsightsLoadedRef.current || authorInsightsRequestRef.current) {
       return;
@@ -1402,9 +1411,9 @@ export default function BlogDetailsPage() {
             animationClass="animate-fade-in-left"
             initialTransform="translateX(-24px)"
           >
-            <div className="blogpage-meta">
+            {/* <div className="blogpage-meta">
               <span className="blogpage-category">{displayCategory}</span>
-            </div>
+            </div> */}
 
             <h1 className="blogpage-title">{displayTitle}</h1>
 
@@ -1419,18 +1428,197 @@ export default function BlogDetailsPage() {
                 By{' '}
                 <button
                   type="button"
+                  ref={authorTriggerRef}
                   className="blog-author-trigger"
-                  onClick={() => void openAuthorDrawer()}
-                  aria-haspopup="dialog"
-                  aria-controls="author-profile-drawer"
-                  aria-expanded={isAuthorDrawerOpen}
+                  onClick={() => {
+                    if (isAuthorCardOpen) {
+                      setIsAuthorCardOpen(false);
+                    } else {
+                      void openAuthorCard();
+                    }
+                  }}
+                  aria-controls="blog-author-profile"
+                  aria-expanded={isAuthorCardOpen}
                 >
                   {displayAuthor}
                 </button>
               </div>
             )}
 
-            <div>{contentBlocks.map((block, index) => renderBlock(block, index))}</div>
+            <div className="blog-detail-article-content">
+              {isCommentsPanelOpen && (
+                <aside
+                  ref={commentsCardRef}
+                  id="blog-comments-dialog"
+                  className="blog-comments-dialog"
+                  role="dialog"
+                  aria-modal="false"
+                  aria-labelledby="blog-comments-title"
+                >
+                  <header className="blog-comments-dialog-header">
+                    <h2 id="blog-comments-title">Comments</h2>
+                    <button
+                      type="button"
+                      className="author-profile-close"
+                      onClick={() => setIsCommentsPanelOpen(false)}
+                      aria-label="Close comments"
+                    >
+                      <X size={18} />
+                    </button>
+                  </header>
+                  {blog.id ? (
+                    <BlogCommentsPanel blogId={String(blog.id)} />
+                  ) : (
+                    <p>No comments available.</p>
+                  )}
+                </aside>
+              )}
+
+              {isAuthorCardOpen && (
+                <aside
+                  ref={authorCardRef}
+                  className="blog-author-card blog-author-card--detail"
+                  id="blog-author-profile"
+                  aria-label={`${displayAuthor} author profile`}
+                >
+                  <header className="blog-author-card-header">
+                    <div className="blog-author-card-portrait">
+                      <svg
+                        className="blog-author-card-portrait-accent"
+                        viewBox="0 0 95 100"
+                        aria-hidden="true"
+                      >
+                        <path d="M 2 88 V 29 C 2 14 14 2 29 2 H 83" />
+                      </svg>
+
+                      {authorProfileImage ? (
+                        <Image
+                          className="blog-author-card-avatar"
+                          src={authorProfileImage}
+                          alt={displayAuthor || 'Blog author'}
+                          width={180}
+                          height={180}
+                          unoptimized
+                        />
+                      ) : (
+                        <span className="blog-author-card-avatar blog-author-card-avatar--initials">
+                          {displayAuthor.slice(0, 1).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="blog-author-card-identity">
+                      <h2>{displayAuthor}</h2>
+                      <div className="blog-author-card-meta">
+                        <p>
+                          {authorCompany?.designation && authorCompany.name ? (
+                            <>
+                              <span>{authorCompany.designation} at </span>
+                              <strong className="blog-author-card-company">
+                                {authorCompany.name}
+                              </strong>
+                            </>
+                          ) : (
+                            authorCompany?.designation ||
+                            authorCompany?.name ||
+                            'CIO Crown Contributor'
+                          )}
+                        </p>
+                      </div>
+
+                      {safeLinkedinUrl ? (
+                        <a
+                          className="blog-author-card-linkedin"
+                          href={safeLinkedinUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${displayAuthor} on LinkedIn`}
+                        >
+                          <span className="blog-author-card-linkedin-icon" aria-hidden="true">
+                            in
+                          </span>
+                        </a>
+                      ) : null}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="blog-author-card-close"
+                      aria-label="Close author profile"
+                      onClick={() => setIsAuthorCardOpen(false)}
+                    >
+                      <X size={18} />
+                    </button>
+                  </header>
+
+                  <svg
+                    className="blog-author-card-detail-decoration"
+                    viewBox="0 0 370 110"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path d="M 0 110 C 76 72, 230 58, 370 0 L 370 110 Z" fill="#f8e5e9" />
+                    <path d="M 143 110 C 216 75, 314 38, 370 20 L 370 110 Z" fill="#e5ae32" />
+                    <path d="M 163 110 C 236 77, 322 45, 370 27 L 370 110 Z" fill="#a40023" />
+                  </svg>
+
+                  <div className="blog-author-card-more">
+                    <h3>
+                      <span>Latest insights</span>
+                    </h3>
+
+                    {isLoadingAuthorInsights ? (
+                      <p className="blog-author-card-status">Loading articles...</p>
+                    ) : authorInsightsError ? (
+                      <p className="blog-author-card-status" role="alert">
+                        {authorInsightsError}
+                      </p>
+                    ) : (
+                      <>
+                        {authorInsights.slice(0, 4).map((insight) => (
+                          <Link
+                            className="blog-author-card-post"
+                            href={`/blog/${insight.slug}`}
+                            key={insight.id}
+                            onClick={() => setIsAuthorCardOpen(false)}
+                          >
+                            <span className="blog-author-card-post-content">
+                              <strong>{insight.title}</strong>
+                              {insight.publishedAt ? (
+                                <small>
+                                  <CalendarDays size={16} aria-hidden="true" />
+                                  <span>{formatInsightDate(insight.publishedAt)}</span>
+                                </small>
+                              ) : null}
+                            </span>
+
+                            <span className="blog-author-card-post-arrow" aria-hidden="true">
+                              <ArrowRight size={22} />
+                            </span>
+                          </Link>
+                        ))}
+
+                        {authorInsights.length === 0 ? (
+                          <p className="blog-author-card-status">
+                            No other articles are available yet.
+                          </p>
+                        ) : null}
+                      </>
+                    )}
+
+                    <Link
+                      className="blog-author-card-all-posts"
+                      href={`/blog/author/${authorSlug}`}
+                      onClick={() => setIsAuthorCardOpen(false)}
+                    >
+                      <span>View All Posts</span>
+                      <ArrowRight size={26} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </aside>
+              )}
+              {contentBlocks.map((block, index) => renderBlock(block, index))}
+            </div>
 
             <AnimatedBlock
               className="blog-action-row"
@@ -1446,7 +1634,13 @@ export default function BlogDetailsPage() {
               </Link>
 
               <div className="share-container">
-                <button type="button" className="backbutton">
+                <button
+                  type="button"
+                  className="backbutton"
+                  onClick={() => setIsShareOpen((isOpen) => !isOpen)}
+                  aria-expanded={isShareOpen}
+                  aria-controls="blog-share-options"
+                >
                   <span>Share Blog</span>
 
                   <div className="backbutton-icon">
@@ -1454,61 +1648,68 @@ export default function BlogDetailsPage() {
                   </div>
                 </button>
 
-                <div className="share-popup" role="group" aria-label="Share this blog">
-                  <button
-                    type="button"
-                    onClick={handleShareWhatsApp}
-                    className="share-option whatsapp"
-                    aria-label="Share on WhatsApp"
-                    title="WhatsApp"
+                {isShareOpen && (
+                  <div
+                    id="blog-share-options"
+                    className="share-popup"
+                    role="group"
+                    aria-label="Share this blog"
                   >
-                    <FaWhatsapp aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleShareWhatsApp}
+                      className="share-option whatsapp"
+                      aria-label="Share on WhatsApp"
+                      title="WhatsApp"
+                    >
+                      <FaWhatsapp aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleShareFacebook}
-                    className="share-option facebook"
-                    aria-label="Share on Facebook"
-                    title="Facebook"
-                  >
-                    <FaFacebookF aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleShareFacebook}
+                      className="share-option facebook"
+                      aria-label="Share on Facebook"
+                      title="Facebook"
+                    >
+                      <FaFacebookF aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleShareTwitter}
-                    className="share-option twitter"
-                    aria-label="Share on X"
-                    title="X"
-                  >
-                    <FaXTwitter aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleShareTwitter}
+                      className="share-option twitter"
+                      aria-label="Share on X"
+                      title="X"
+                    >
+                      <FaXTwitter aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleShareInstagram}
-                    className="share-option instagram"
-                    aria-label="Open Instagram"
-                    title="Instagram"
-                  >
-                    <FaInstagram aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleShareInstagram}
+                      className="share-option instagram"
+                      aria-label="Open Instagram"
+                      title="Instagram"
+                    >
+                      <FaInstagram aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={copyLinkToClipboard}
-                    className="share-option copy"
-                    aria-label="Copy blog link"
-                    title="Copy link"
-                  >
-                    <FaLink aria-hidden="true" />
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={copyLinkToClipboard}
+                      className="share-option copy"
+                      aria-label="Copy blog link"
+                      title="Copy link"
+                    >
+                      <FaLink aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
 
                 {copied && (
                   <span className="share-copied-message" role="status">
-                    Link copied successfully!
+                    Link copied
                   </span>
                 )}
               </div>
@@ -1517,10 +1718,11 @@ export default function BlogDetailsPage() {
 
           <button
             type="button"
+            ref={commentsTriggerRef}
             className="blog-comments-trigger"
             onClick={() => {
-              setIsAuthorDrawerOpen(false);
-              setIsCommentsPanelOpen(true);
+              setIsAuthorCardOpen(false);
+              setIsCommentsPanelOpen((isOpen) => !isOpen);
             }}
             aria-label="Open blog comments"
             aria-haspopup="dialog"
@@ -1530,159 +1732,13 @@ export default function BlogDetailsPage() {
             <Image
               src="/assets/hero/blog-comments-button.webp"
               alt=""
-              width={48}
-              height={48}
+              width={64}
+              height={64}
               priority
             />
           </button>
         </div>
       </article>
-
-      {isCommentsPanelOpen && (
-        <aside
-          id="blog-comments-dialog"
-          className="blog-comments-dialog"
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby="blog-comments-title"
-        >
-          <header className="blog-comments-dialog-header">
-            <h2 id="blog-comments-title">Comments</h2>
-            <button
-              type="button"
-              className="author-profile-close"
-              onClick={() => setIsCommentsPanelOpen(false)}
-              aria-label="Close comments"
-            >
-              <X size={18} />
-            </button>
-          </header>
-          {blog.id ? <BlogCommentsPanel blogId={String(blog.id)} /> : <p>No comments available.</p>}
-        </aside>
-      )}
-
-      {isAuthorDrawerOpen && (
-        <>
-          <button
-            type="button"
-            className="author-profile-backdrop"
-            aria-label="Close author details"
-            onClick={() => setIsAuthorDrawerOpen(false)}
-          />
-
-          <aside
-            id="author-profile-drawer"
-            className="author-profile-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="author-profile-title"
-            tabIndex={-1}
-          >
-            <header className="author-profile-header">
-              <div className="author-profile-summary">
-                <div className="author-profile-avatar">
-                  {authorProfileImage ? (
-                    <Image
-                      src={authorProfileImage}
-                      alt={displayAuthor}
-                      fill
-                      sizes="76px"
-                      className="author-profile-avatar-image"
-                      unoptimized
-                    />
-                  ) : (
-                    <span>
-                      {displayAuthor
-                        .split(/\s+/)
-                        .map((part) => part[0] ?? '')
-                        .join('')
-                        .slice(0, 2)
-                        .toUpperCase()}
-                    </span>
-                  )}
-                </div>
-
-                <div className="author-profile-copy">
-                  <h2 id="author-profile-title">{displayAuthor}</h2>
-
-                  {authorAffiliation && <p>{authorAffiliation}</p>}
-
-                  {safeLinkedinUrl && (
-                    <a
-                      href={safeLinkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="author-profile-linkedin"
-                      aria-label={`${displayAuthor} on LinkedIn`}
-                    >
-                      <FaLinkedinIn aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="author-profile-close"
-                onClick={() => setIsAuthorDrawerOpen(false)}
-                aria-label="Close author details"
-              >
-                <X size={18} />
-              </button>
-            </header>
-
-            <div className="author-profile-divider" />
-
-            <section className="author-insights-section" aria-labelledby="author-insights-title">
-              <h3 id="author-insights-title">Latest Insights</h3>
-
-              {isLoadingAuthorInsights ? (
-                <p className="author-insights-message">Loading latest posts...</p>
-              ) : authorInsightsError ? (
-                <p className="author-insights-message" role="alert">
-                  {authorInsightsError}
-                </p>
-              ) : authorInsights.length ? (
-                <div className="author-insights-list">
-                  {authorInsights.map((insight) => (
-                    <Link
-                      key={insight.id}
-                      href={`/blog/${insight.slug}`}
-                      className="author-insight-card"
-                      onClick={() => setIsAuthorDrawerOpen(false)}
-                    >
-                      <span className="author-insight-content">
-                        <strong>{insight.title}</strong>
-
-                        {insight.publishedAt && (
-                          <span className="author-insight-date">
-                            <CalendarDays size={13} aria-hidden="true" />
-                            {formatInsightDate(insight.publishedAt)}
-                          </span>
-                        )}
-                      </span>
-
-                      <span className="author-insight-arrow" aria-hidden="true">
-                        <ArrowUpRight size={16} />
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="author-insights-message">No recent posts found for this author.</p>
-              )}
-            </section>
-
-            <Link
-              href="/blog"
-              className="author-profile-all-posts"
-              onClick={() => setIsAuthorDrawerOpen(false)}
-            >
-              View All Posts <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </aside>
-        </>
-      )}
     </main>
   );
 }

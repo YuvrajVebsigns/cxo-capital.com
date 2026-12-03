@@ -16,8 +16,17 @@ import {
 const LIKED_KEY = 'likedBlogs';
 const DEFAULT_BLOG_IMAGE = '/assets/blogs/blog-1.png';
 
-function getBlogCategory(blog: WebsiteBlogItem): string {
-  return blog.websites?.[0]?.name || blog.tags?.[0] || 'Blog';
+function getBlogAuthor(blog: WebsiteBlogItem): string {
+  return (
+    blog.author?.name?.trim() ||
+    blog.author?.fullName?.trim() ||
+    blog.authorName?.trim() ||
+    'CORE Media Team'
+  );
+}
+
+function getBlogDescription(blog: WebsiteBlogItem): string {
+  return blog.excerpt || blog.seo?.metaDescription || '';
 }
 
 /**
@@ -268,7 +277,7 @@ export default function BlogsSection() {
         <div className="blogs-grid">
           {!isLoading && blogs.length === 0 && (
             <div
-              className="blog-card"
+              className="blogpage-card"
               style={{
                 gridColumn: '1 / -1',
                 textAlign: 'center',
@@ -282,21 +291,22 @@ export default function BlogsSection() {
             const blogId = String(blog.id);
             const liked = likedBlogs.has(blogId);
             const imageUrl = getBlogImage(blog);
+            const description = getBlogDescription(blog);
 
             return (
               <Link
                 href={`/blog/${blog.slug}`}
-                className="blog-card"
+                className="blogpage-card"
                 key={blogId}
                 ref={blogRefs[index]}
               >
-                <div className="blog-image-wrapper">
+                <div className="blogpage-image-wrap">
                   <Image
                     src={imageUrl}
                     alt={blog.title || 'Blog image'}
                     width={420}
-                    height={320}
-                    className="blog-image"
+                    height={260}
+                    className="blogpage-image"
                     unoptimized
                     onError={(e) => {
                       const img = e.currentTarget;
@@ -308,26 +318,27 @@ export default function BlogsSection() {
                   />
                 </div>
 
-                <div className="blog-content">
-                  <div className="blog-meta">
-                    <span className="blog-category">{getBlogCategory(blog)}</span>
-                  </div>
+                <div className="blogpage-content">
+                  <h4 className="blogpage-heading blogpage-heading-fixed">{blog.title}</h4>
 
-                  <h4 className="blog-heading blog-heading-fixed">{blog.title}</h4>
+                  <p className="blogpage-author">
+                    By <span>{getBlogAuthor(blog)}</span>
+                  </p>
+
+                  {description && <p className="blogpage-description">{description}</p>}
 
                   <div className="blogpage-footer">
-                    <span className="blog-readmore">
-                      <span className="blog-readmore-text">Read More</span>
-
-                      <span className="blog-arrow" aria-hidden="true">
-                        <ArrowUpRight size={16} />
+                    <span className="blogpage-readmore">
+                      Read More
+                      <span className="blogpage-arrow" aria-hidden="true">
+                        <ArrowUpRight size={12} />
                       </span>
                     </span>
 
-                    <span className="blog-engagement" aria-label="Blog engagement">
+                    <span className="blogpage-engagement" aria-label="Blog engagement">
                       <button
                         type="button"
-                        className={`blog-engagement-item ${liked ? 'liked' : ''}`}
+                        className={`blogpage-engagement-item ${liked ? 'liked' : ''}`}
                         aria-label={`${getLikesCount(blog)} likes`}
                         onClick={(e) => handleLikeClick(e, blogId)}
                         style={liked ? { color: '#e53935' } : undefined}
@@ -338,7 +349,7 @@ export default function BlogsSection() {
 
                       <button
                         type="button"
-                        className="blog-engagement-item"
+                        className="blogpage-engagement-item"
                         aria-label={`${getCommentsCount(blog)} comments`}
                         onClick={(e) => handleCommentToggle(e, blogId)}
                       >

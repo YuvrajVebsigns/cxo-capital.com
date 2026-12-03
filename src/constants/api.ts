@@ -73,7 +73,7 @@ export const API_ENDPOINTS = {
       VERIFY_OTP: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}/verify-otp`,
       PROGRESS: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}/progress`,
       UPLOAD: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}/upload`,
-      SUBMIT: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}`,
+      SUBMIT: (slug: string) => `/api/website-forms/${encodeURIComponent(slug)}/submit`,
     },
 
     PAGES: {

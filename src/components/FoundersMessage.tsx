@@ -55,7 +55,8 @@ export default function FoundersMessage() {
             <h3>Anoop Mathur</h3>
 
             <div className="founder-author-details">
-              <span>Founder, CORE MEDIA</span>
+              <span>Founder</span>
+              <span>CORE MEDIA</span>
 
               <Link
                 href="https://www.linkedin.com/in/mathuranoop"

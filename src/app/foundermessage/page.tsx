@@ -2,10 +2,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 
 export default function FoundersMessage() {
+  const router = useRouter();
   const sectionRef = useScrollAnimation<HTMLDivElement>({
     animationClass: 'animate-fade-in-up',
     initialTransform: 'translateY(40px)',
@@ -93,12 +95,18 @@ export default function FoundersMessage() {
           </div>
 
           {/* BUTTON */}
-          <Link href="/#contact-section" className="founder-btn">
-            <span>Partner With Us</span>
-            <div className="founder-btn-icon">
-              <ArrowUpRight size={22} />
-            </div>
-          </Link>
+          <div className="founder-actions">
+            <button type="button" className="founder-back-btn" onClick={() => router.back()}>
+              <ArrowLeft size={18} />
+              <span>Back</span>
+            </button>
+            <Link href="/#contact-section" className="founder-btn">
+              <span>Partner With Us</span>
+              <div className="founder-btn-icon">
+                <ArrowUpRight size={22} />
+              </div>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

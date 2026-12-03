@@ -31,6 +31,19 @@ function getString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
 }
 
+function formatEventDate(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim()) return '';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  }).format(date);
+}
+
 function getEventField(event: WebsiteEvent, key: string): unknown {
   return (event as unknown as Record<string, unknown>)[key];
 }
@@ -90,6 +103,8 @@ export default function EventDetailsPage() {
   const [eventSponsorsError, setEventSponsorsError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
   function extractTextFromContent(content: unknown): string {
     if (!content) return '';
@@ -238,7 +253,11 @@ export default function EventDetailsPage() {
   async function copyLinkToClipboard() {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      // Small UX feedback could be added here (toast), kept minimal per request
+      setCopied(true);
+
+      window.setTimeout(() => {
+        setCopied(false);
+      }, 2500);
     } catch (_) {
       // ignore
     }
@@ -249,7 +268,13 @@ export default function EventDetailsPage() {
   if (isLoading) {
     return (
       <main className="event-details-page">
-        <p style={{ padding: '80px 20px', textAlign: 'center' }}>Loading event...</p>
+        <div
+          className="blogpage-loading event-detail-loading"
+          role="status"
+          aria-label="Loading event"
+        >
+          <span className="blogpage-loader" aria-hidden="true" />
+        </div>
       </main>
     );
   }
@@ -317,7 +342,7 @@ export default function EventDetailsPage() {
     author: String(
       getEventField(event, 'organizer') ?? getEventField(event, 'author') ?? 'CORE Media',
     ),
-    date: String(getEventField(event, 'startsAt') ?? getEventField(event, 'date') ?? ''),
+    date: formatEventDate(getEventField(event, 'startsAt') ?? getEventField(event, 'date')),
     heroImage: getEventImage(event),
     badge: String(getEventField(event, 'category') ?? 'Events'),
     summary: extractTextFromContent(
@@ -484,66 +509,83 @@ export default function EventDetailsPage() {
                 </span>
               </Link>
               <div className="share-container">
-                <button type="button" className="backbutton">
+                <button
+                  type="button"
+                  className="backbutton"
+                  onClick={() => setIsShareOpen((isOpen) => !isOpen)}
+                  aria-expanded={isShareOpen}
+                  aria-controls="event-share-options"
+                >
                   <span>Share Event</span>
                   <div className="backbutton-icon">
                     <ArrowUpRight size={18} />
                   </div>
                 </button>
 
-                <br />
-
-                <div className="share-popup" role="group" aria-label="Share this event">
-                  <button
-                    type="button"
-                    onClick={handleShareWhatsApp}
-                    className="share-option whatsapp"
-                    aria-label="Share on WhatsApp"
-                    title="WhatsApp"
+                {isShareOpen && (
+                  <div
+                    id="event-share-options"
+                    className="share-popup"
+                    role="group"
+                    aria-label="Share this event"
                   >
-                    <FaWhatsapp aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleShareWhatsApp}
+                      className="share-option whatsapp"
+                      aria-label="Share on WhatsApp"
+                      title="WhatsApp"
+                    >
+                      <FaWhatsapp aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleShareFacebook}
-                    className="share-option facebook"
-                    aria-label="Share on Facebook"
-                    title="Facebook"
-                  >
-                    <FaFacebookF aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleShareFacebook}
+                      className="share-option facebook"
+                      aria-label="Share on Facebook"
+                      title="Facebook"
+                    >
+                      <FaFacebookF aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleShareTwitter}
-                    className="share-option twitter"
-                    aria-label="Share on X"
-                    title="X"
-                  >
-                    <FaXTwitter aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleShareTwitter}
+                      className="share-option twitter"
+                      aria-label="Share on X"
+                      title="X"
+                    >
+                      <FaXTwitter aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleShareInstagram}
-                    className="share-option instagram"
-                    aria-label="Open Instagram"
-                    title="Instagram"
-                  >
-                    <FaInstagram aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleShareInstagram}
+                      className="share-option instagram"
+                      aria-label="Open Instagram"
+                      title="Instagram"
+                    >
+                      <FaInstagram aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={copyLinkToClipboard}
-                    className="share-option copy"
-                    aria-label="Copy event link"
-                    title="Copy link"
-                  >
-                    <FaLink aria-hidden="true" />
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={copyLinkToClipboard}
+                      className="share-option copy"
+                      aria-label="Copy event link"
+                      title="Copy link"
+                    >
+                      <FaLink aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+
+                {copied && (
+                  <span className="share-copied-message" role="status">
+                    Link copied
+                  </span>
+                )}
               </div>
             </div>
           </div>

@@ -160,7 +160,11 @@ export default function CxoConnectPage() {
       value: typeof value === 'string' ? value : '',
       onChange: (
         event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
-      ) => handleChange(question.key, event.target.value),
+      ) => {
+        const rawValue = event.target.value;
+        const answer = question.type === 'number' && rawValue !== '' ? Number(rawValue) : rawValue;
+        handleChange(question.key, answer);
+      },
       minLength: question.validation?.minLength,
       maxLength: question.validation?.maxLength,
     };
@@ -338,6 +342,54 @@ export default function CxoConnectPage() {
     }
   }
 
+  async function submitForm(token?: string) {
+    if (!form || submitting) return;
+
+    try {
+      setSubmitting(true);
+
+      await websiteFormsService.submitForm(FORM_SLUG, {
+        answers,
+        ...(token ? { captchaToken: token } : {}),
+      });
+
+      setSubmitSuccess(true);
+      setCaptchaToken('');
+      setCaptchaResetKey((key) => key + 1);
+
+      const resetAnswers: Answers = {};
+
+      form.questions.forEach((question) => {
+        resetAnswers[question.key] = question.type === 'checkbox' ? false : '';
+      });
+
+      setAnswers(resetAnswers);
+    } catch (error: unknown) {
+      if (token) {
+        setCaptchaToken('');
+        setCaptchaResetKey((key) => key + 1);
+      }
+
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to submit your application. Please try again.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleCaptchaTokenChange(token: string) {
+    setCaptchaToken(token);
+    if (token) setSubmitError(null);
+  }
+
+  function handleCaptchaError(message: string) {
+    setCaptchaToken('');
+    setSubmitError(message);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -354,38 +406,11 @@ export default function CxoConnectPage() {
     }
 
     if (form.settings.captchaEnabled && !captchaToken) {
-      setSubmitError('Please complete CAPTCHA verification before submitting.');
+      setSubmitError('Please complete security verification before submitting.');
       return;
     }
 
-    try {
-      setSubmitting(true);
-
-      await websiteFormsService.submitForm(FORM_SLUG, {
-        answers,
-        ...(captchaToken ? { captchaToken } : {}),
-      });
-
-      setSubmitSuccess(true);
-      setCaptchaToken('');
-      setCaptchaResetKey((key) => key + 1);
-
-      const resetAnswers: Answers = {};
-
-      form.questions.forEach((question) => {
-        resetAnswers[question.key] = question.type === 'checkbox' ? false : '';
-      });
-
-      setAnswers(resetAnswers);
-    } catch (error: unknown) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : 'Unable to submit your application. Please try again.',
-      );
-    } finally {
-      setSubmitting(false);
-    }
+    await submitForm(captchaToken || undefined);
   }
 
   const modules = [...(form?.modules || [])].sort((a, b) => a.order - b.order);
@@ -486,12 +511,6 @@ export default function CxoConnectPage() {
               </div>
             )}
 
-            {submitError && (
-              <p className="form-error" role="alert">
-                {submitError}
-              </p>
-            )}
-
             {loading ? (
               <div className="cxo-dynamic-loading">
                 <span />
@@ -527,18 +546,25 @@ export default function CxoConnectPage() {
                 {form.settings.captchaEnabled && (
                   <TurnstileCaptcha
                     key={captchaResetKey}
-                    onTokenChange={setCaptchaToken}
                     disabled={submitting}
+                    onTokenChange={handleCaptchaTokenChange}
+                    onVerificationError={handleCaptchaError}
                   />
                 )}
 
                 <button
                   type="submit"
-                  disabled={submitting || (form.settings.captchaEnabled === true && !captchaToken)}
+                  disabled={submitting || (form.settings.captchaEnabled && !captchaToken)}
                 >
                   {submitting ? 'Submitting...' : form.settings.submitButtonText || 'Submit'}
                 </button>
               </>
+            )}
+
+            {submitError && (
+              <p className="cxo-submit-error" role="alert">
+                {submitError}
+              </p>
             )}
           </form>
         </div>

@@ -29,11 +29,11 @@ function getSafeImageSrc(item: WebsiteEvent): string {
 
   if (banner && typeof banner === 'object') {
     const imageUrl =
-      banner.thumbnail ||
-      banner.small ||
-      banner.medium ||
-      banner.large ||
       banner.original ||
+      banner.large ||
+      banner.medium ||
+      banner.small ||
+      banner.thumbnail ||
       banner.url ||
       banner.src ||
       banner.path;
@@ -55,10 +55,10 @@ function getSafeImageSrc(item: WebsiteEvent): string {
 
   if (bannerImageId?.urlVariants) {
     return (
-      bannerImageId.urlVariants.thumbnail ||
-      bannerImageId.urlVariants.small ||
-      bannerImageId.urlVariants.medium ||
       bannerImageId.urlVariants.large ||
+      bannerImageId.urlVariants.medium ||
+      bannerImageId.urlVariants.small ||
+      bannerImageId.urlVariants.thumbnail ||
       bannerImageId.url ||
       FALLBACK_IMAGE
     );
@@ -187,13 +187,11 @@ export default function EventsPage() {
         <div className="project-container">
           {isLoading ? (
             <div
-              className="events-loading"
-              style={{
-                padding: '60px 20px',
-                textAlign: 'center',
-              }}
+              className="blogpage-loading events-page-loading"
+              role="status"
+              aria-label="Loading events"
             >
-              Loading events…
+              <span className="blogpage-loader" aria-hidden="true" />
             </div>
           ) : events && events.length > 0 ? (
             <div className="project-grid">
@@ -221,11 +219,11 @@ export default function EventsPage() {
                 return (
                   <Link key={slug} href={`/events/${slug}`}>
                     <div className="project-card" ref={ref}>
-                      <div className="project-image-wrap">
+                      <div className="project-image-wrap project-image-wrap--contain">
                         <img
                           src={imageSrc}
                           alt={title}
-                          className="project-image"
+                          className="project-image project-image--contain"
                           loading="lazy"
                           onError={(e) => {
                             const img = e.currentTarget;
